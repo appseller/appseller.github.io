@@ -110,9 +110,9 @@ async function requestWake(){try{if("wakeLock" in navigator)wakeLock=await navig
 function releaseWake(){try{if(wakeLock)wakeLock.release()}catch(e){}wakeLock=null}
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&uploading)requestWake()});
 window.addEventListener("online",function(){if(!uploading&&pendingState&&panel.style.display!=="none")showResume()});
-function b64(buf){var b=new Uint8Array(buf),s="";for(var i=0;i<b.length;i+=32768)s+=String.fromCharCode.apply(null,b.subarray(i,i+32768));return btoa(s)}
+function b64(blob){return new Promise(function(res,rej){var fr=new FileReader();fr.onload=function(){var r=String(fr.result);res(r.slice(r.indexOf(",")+1))};fr.onerror=rej;fr.readAsDataURL(blob)})}
 async function uploadApkToCloud(it,resume){
-var CH=600*1024,chunks=Math.ceil(apkBlob.size/CH),existing=null;
+var CH=(resume&&pendingState&&pendingState.chunkSize)?pendingState.chunkSize:750*1024,chunks=Math.ceil(apkBlob.size/CH),existing=null;
 var st=(resume&&pendingState)?pendingState:null;
 var id=st&&st.id?st.id:"appseller-"+it.title.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
 if(!st||!st.checkedExisting){
@@ -126,7 +126,7 @@ it.id=id;it.version=apkInfo.versionName;it.package=apkInfo.package;it.alreadyLat
 msg.textContent="🔄 Naya version — purani listing update ho rahi hai..."}
 st={id:id,title:it.title,fileName:apkBlob.name||it.title+".apk",fileSize:apkBlob.size,
 price:it.price,priceNum:price.value,desc:it.desc,imgData:imgData,apkInfo:apkInfo,
-chunks:chunks,done:(st&&st.id===id)?(st.done||[]):[],checkedExisting:true,
+chunks:chunks,chunkSize:CH,done:(st&&st.id===id)?(st.done||[]):[],checkedExisting:true,
 existing:existing?{versionCount:(existing.versionCount&&existing.versionCount.integerValue)||"1",
 downloads:(existing.downloads&&existing.downloads.integerValue)||"0",
 createdAt:existing.createdAt?existing.createdAt.stringValue:null}:null,
@@ -135,19 +135,23 @@ await savePending(st,apkBlob);
 }else{existing=st.existing?{versionCount:{integerValue:st.existing.versionCount},downloads:{integerValue:st.existing.downloads},createdAt:st.existing.createdAt?{stringValue:st.existing.createdAt}:null}:null}
 var doneSet={};(st.done||[]).forEach(function(i){doneSet[i]=1});
 var queue=[];for(var i=0;i<chunks;i++)if(!doneSet[i])queue.push(i);
-var doneCount=chunks-queue.length;
-function progress(){msg.textContent="⬆️ Upload ho raha hai... "+Math.round(doneCount*100/chunks)+"% ("+doneCount+"/"+chunks+") — page band ho jaye to Admin dobara khol kar Resume dabana, wahin se chalega."}
-progress();
-async function worker(){while(queue.length){var idx=queue.shift(),ok=false,lastErr=null;
-for(var t=0;t<3&&!ok;t++){try{
-var data=b64(await apkBlob.slice(idx*CH,(idx+1)*CH).arrayBuffer());
-var r=await fetch(FS+"/apps/"+id+"/chunks/"+idx,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields:{data:{stringValue:data}}})});
-if(!r.ok)throw new Error("chunk "+r.status);ok=true}catch(e){lastErr=e;await new Promise(function(r2){setTimeout(r2,1500*(t+1))})}}
-if(!ok)throw lastErr||new Error("chunk fail");
-doneSet[idx]=1;doneCount++;st.done=Object.keys(doneSet).map(Number);
-savePending(st,null);progress()}}
-var workers=[];for(var w=0;w<Math.min(6,queue.length);w++)workers.push(worker());
-await Promise.all(workers);
+var doneCount=chunks-queue.length,qpos=0,upStart=Date.now(),startDone=doneCount,lastSave=0,lastProg=0;
+function progress(force){var now=Date.now();if(!force&&now-lastProg<250)return;lastProg=now;
+var sent=Math.min(apkBlob.size,doneCount*CH),secs=Math.max(0.1,(now-upStart)/1000),mbps=((doneCount-startDone)*CH/1048576/secs).toFixed(2);
+var eta=doneCount>startDone?Math.ceil((chunks-doneCount)/((doneCount-startDone)/secs))+"s left":"";
+msg.textContent="⬆️ Upload "+Math.round(doneCount*100/chunks)+"% ("+(sent/1048576).toFixed(1)+"/"+(apkBlob.size/1048576).toFixed(1)+" MB • "+mbps+" MB/s "+eta+") — Resume wahin se chalega jahan ruka."}
+progress(true);
+async function worker(){while(qpos<queue.length){var idx=queue[qpos++],ok=false,lastErr=null;
+for(var t=0;t<4&&!ok;t++){try{
+var data=await b64(apkBlob.slice(idx*CH,(idx+1)*CH));
+var r=await fetch(FS+"/apps/"+id+"/chunks/"+idx,{method:"PATCH",headers:{"Content-Type":"application/json"},body:'{"fields":{"data":{"stringValue":"'+data+'"}}}',cache:"no-store"});
+if(!r.ok)throw new Error("chunk "+r.status);ok=true}catch(e){lastErr=e;if(t<3)await new Promise(function(r2){setTimeout(r2,300*(t+1)+Math.random()*200)})}}
+if(!ok){st.done=Object.keys(doneSet).map(Number);await savePending(st,null);throw lastErr||new Error("chunk fail")}
+doneSet[idx]=1;doneCount++;
+var now=Date.now();if(now-lastSave>1000){lastSave=now;st.done=Object.keys(doneSet).map(Number);savePending(st,null)}
+progress()}}
+var workers=[];for(var w=0;w<Math.min(12,queue.length);w++)workers.push(worker());
+await Promise.all(workers);progress(true);
 var now=new Date().toISOString();
 var fields={name:{stringValue:it.title.slice(0,60)},category:{stringValue:"AppSeller"},description:{stringValue:it.desc},version:{stringValue:apkInfo.versionName||"1.0"},versionCount:{integerValue:String(existing?parseInt((existing.versionCount&&existing.versionCount.integerValue)||"1",10)+1:1)},size:{integerValue:String(apkBlob.size)},chunks:{integerValue:String(chunks)},fileName:{stringValue:it.title+".apk"},package:{stringValue:apkInfo.package||""},iconData:{stringValue:imgData||""},slug:{stringValue:id},sha256:{stringValue:apkInfo.sha256||""},permissions:{stringValue:(apkInfo.permissions||[]).join(",")},dangerous:{stringValue:(apkInfo.dangerous||[]).join(",")},sourceType:{stringValue:"upload"},sourceUrl:{stringValue:""},versionCode:{stringValue:String(apkInfo.versionCode||"")},externalUrl:{stringValue:""},downloads:{integerValue:String(existing?(existing.downloads&&existing.downloads.integerValue)||"0":"0")},historyJson:{stringValue:"[]"},createdAt:{stringValue:existing&&existing.createdAt?existing.createdAt.stringValue:now},updatedAt:{stringValue:now},price:{stringValue:it.price}};
 var r2=await fetch(FS+"/apps/"+id,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields:fields})});
