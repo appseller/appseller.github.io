@@ -7,6 +7,7 @@
 <div id="login"><input type="password" id="pass" placeholder="Admin passcode"><button onclick="login()">Login</button></div>
 
 <div id="panel" style="display:none">
+<div id="resumeBox" style="display:none;border:2px solid #f5c542;background:#f5c54222;border-radius:16px;padding:16px;margin:14px 0"></div>
 <div class="box">
 <p style="font-size:18px;margin:4px"><b>Sirf APK file choose karo</b><br><span class="small">Icon, naam, version, package — sab automatic aa jayega.</span></p>
 <label style="display:inline-block;background:linear-gradient(135deg,#22c55e,#15803d);padding:18px 30px;border-radius:16px;font-weight:900;font-size:20px;cursor:pointer;margin-top:10px">📂 Choose APK File<input type="file" id="apkFile" accept=".apk,application/vnd.android.package-archive" style="display:none"></label>
@@ -19,6 +20,7 @@
 
 <button id="saveBtn" onclick="save()" style="font-size:20px;padding:18px 36px">⬆️ Save / Upload</button>
 <div id="msg" style="font-weight:800;margin:8px"></div>
+<p class="small">Note: Chrome bilkul band kar do to browser peeche upload nahi chala sakta (ye Chrome ka rule hai). Lekin upload wahin rukega jahan tha — Admin dobara kholo ge to <b>Resume Upload</b> aa jayega aur wahin se aage chalega, shuru se nahi.</p>
 
 <details><summary>💳 Payment Numbers (Easypaisa / JazzCash)</summary>
 <input id="ep" placeholder="Easypaisa number"><input id="jc" placeholder="JazzCash number">
@@ -38,7 +40,7 @@ function store(x){localStorage.setItem("appseller_items",JSON.stringify(x))}
 function login(){if(pass.value===PASS){loginDiv()}else alert("Wrong passcode")}
 function loginDiv(){document.getElementById("login").style.display="none";panel.style.display="block";
 try{var st=JSON.parse(localStorage.getItem("appseller_settings"))||{};ep.value=st.easypaisa||"";jc.value=st.jazzcash||""}catch(e){}
-render();fetchRemote();loadCloudSettings()}
+render();fetchRemote();loadCloudSettings();showResume()}
 async function loadCloudSettings(){try{var r=await fetch(FS+"/apps/appseller-settings");if(!r.ok)return;var f=(await r.json()).fields||{};
 var g=function(k){return f[k]&&f[k].stringValue||""};if(g("category")==="AppSellerSettings"){ep.value=g("easypaisa");jc.value=g("jazzcash");
 localStorage.setItem("appseller_settings",JSON.stringify({easypaisa:ep.value,jazzcash:jc.value}))}}catch(e){}}
@@ -63,24 +65,89 @@ document.getElementById("apkFile").onchange=async function(e){var f=e.target.fil
 try{apkInfo=await readApkInfo(f)}catch(err){apkInfo=null}
 if(!apkInfo||!apkInfo.valid){apkPrev.innerHTML="❌ Ye sahi APK nahi hai";apkBlob=null;return}
 imgData=apkInfo.iconData||"";
+if(pendingState&&!uploading&&pendingState.fileSize===f.size&&pendingState.apkInfo&&pendingState.apkInfo.package===apkInfo.package){
+price.value=pendingState.priceNum||"";pricePreview();msg.textContent="▶️ Wahi file hai — ruka hua upload wahin se aage chal raha hai...";save(true);return}
 apkPrev.innerHTML=(imgData?'<img src="'+imgData+'" style="width:96px;height:96px;border-radius:20px">':'')+'<div style="font-size:22px;font-weight:900">'+esc(apkInfo.name)+'</div>Version: <b>'+esc(apkInfo.versionName||"-")+'</b><br><small>'+esc(apkInfo.package)+'</small><br>Size: '+(f.size/1048576).toFixed(1)+' MB<br><b style="color:#f5c542">Ab qeemat likho aur Save / Upload dabao 👇</b>';
 price.focus()};
+
+var uploading=false,wakeLock=null,pendingState=null;
+function idb(){return new Promise(function(res,rej){var r=indexedDB.open("appseller-upload",1);
+r.onupgradeneeded=function(){r.result.createObjectStore("state");r.result.createObjectStore("file")};
+r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}})}
+async function idbPut(store,key,val){var db=await idb();return new Promise(function(res,rej){var tx=db.transaction(store,"readwrite");tx.objectStore(store).put(val,key);tx.oncomplete=res;tx.onerror=function(){rej(tx.error)}})}
+async function idbGet(store,key){var db=await idb();return new Promise(function(res,rej){var rq=db.transaction(store).objectStore(store).get(key);rq.onsuccess=function(){res(rq.result)};rq.onerror=function(){rej(rq.error)}})}
+async function idbDel(store,key){var db=await idb();return new Promise(function(res,rej){var tx=db.transaction(store,"readwrite");tx.objectStore(store).delete(key);tx.oncomplete=res;tx.onerror=function(){rej(tx.error)}})}
+async function savePending(st,blob){pendingState=st;
+try{localStorage.setItem("appseller_pending",JSON.stringify(st))}catch(e){}
+try{await idbPut("state","pending",st)}catch(e){}
+if(blob){try{await idbPut("file","pending",blob);st.hasBlob=true}catch(e){st.hasBlob=false}
+try{localStorage.setItem("appseller_pending",JSON.stringify(st));await idbPut("state","pending",st)}catch(e){}}}
+async function loadPending(){var st=null;
+try{st=await idbGet("state","pending")}catch(e){}
+if(!st){try{st=JSON.parse(localStorage.getItem("appseller_pending"))}catch(e){}}
+pendingState=st||null;return pendingState}
+async function clearPending(){pendingState=null;try{localStorage.removeItem("appseller_pending")}catch(e){}
+try{await idbDel("state","pending");await idbDel("file","pending")}catch(e){}
+var rb=document.getElementById("resumeBox");if(rb)rb.style.display="none"}
+async function showResume(){var st=await loadPending();var rb=document.getElementById("resumeBox");if(!rb)return;
+if(!st||uploading){rb.style.display="none";return}
+var done=(st.done||[]).length,total=st.chunks||0,pct=total?Math.round(done*100/total):0;
+rb.innerHTML='<div style="font-size:19px;font-weight:900;color:#f5c542">⏸️ Upload ruka hua hai</div>'+
+'<b>'+esc(st.title||st.fileName||"App")+'</b> — '+pct+'% ho chuka hai ('+done+'/'+total+' hisse)<br>'+
+'<span class="small">Resume dabao, wahin se aage chalega jahan ruka tha. Shuru se upload nahi hoga.</span><br>'+
+'<button onclick="resumeUpload()" style="font-size:19px">▶️ Resume Upload</button>'+
+'<button class="del" onclick="discardPending()">✖ Cancel</button>';
+rb.style.display="block"}
+async function discardPending(){if(confirm("Ruka hua upload cancel kar dein?")){await clearPending();msg.textContent="Upload cancel ho gaya."}}
+async function resumeUpload(){var st=await loadPending();if(!st)return;
+var blob=null;try{blob=await idbGet("file","pending")}catch(e){}
+if(!blob){msg.textContent="📂 Wahi APK file dobara choose karo, upload wahin se aage chalega jahan ruka tha.";
+document.getElementById("apkFile").click();return}
+apkBlob=blob;apkInfo=st.apkInfo;imgData=st.imgData||"";price.value=st.priceNum||"";pricePreview();
+apkPrev.innerHTML=(imgData?'<img src="'+imgData+'" style="width:96px;height:96px;border-radius:20px">':'')+'<div style="font-size:22px;font-weight:900">'+esc(apkInfo.name)+'</div>Version: <b>'+esc(apkInfo.versionName||"-")+'</b>';
+document.getElementById("resumeBox").style.display="none";save(true)}
+async function requestWake(){try{if("wakeLock" in navigator)wakeLock=await navigator.wakeLock.request("screen")}catch(e){}}
+function releaseWake(){try{if(wakeLock)wakeLock.release()}catch(e){}wakeLock=null}
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&uploading)requestWake()});
+window.addEventListener("online",function(){if(!uploading&&pendingState&&panel.style.display!=="none")showResume()});
 function b64(buf){var b=new Uint8Array(buf),s="";for(var i=0;i<b.length;i+=32768)s+=String.fromCharCode.apply(null,b.subarray(i,i+32768));return btoa(s)}
-async function uploadApkToCloud(it){
-var id="appseller-"+it.title.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
-var CH=600*1024,chunks=Math.ceil(apkBlob.size/CH),existing=null,exId=null;
+async function uploadApkToCloud(it,resume){
+var CH=600*1024,chunks=Math.ceil(apkBlob.size/CH),existing=null;
+var st=(resume&&pendingState)?pendingState:null;
+var id=st&&st.id?st.id:"appseller-"+it.title.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
+if(!st||!st.checkedExisting){
 try{var lr=await fetch(FS+"/apps?pageSize=100");var lj=await lr.json();
 (lj.documents||[]).forEach(function(d){var f=d.fields||{};var g=function(k){return f[k]&&f[k].stringValue||""};
-if(d.name.indexOf("/apps/appseller-")>-1&&d.name.indexOf("/apps/appseller-order-")<0&&apkInfo.package&&g("package")===apkInfo.package){existing=f;exId=d.name.split("/").pop()}})}catch(e){}
-if(existing){id=exId;var oldVc=parseInt((existing.versionCode&&existing.versionCode.stringValue)||"0",10),newVc=parseInt(apkInfo.versionCode||"0",10);
+if(d.name.indexOf("/apps/appseller-")>-1&&d.name.indexOf("/apps/appseller-order-")<0&&apkInfo.package&&g("package")===apkInfo.package){existing=f;id=d.name.split("/").pop()}})}catch(e){}
+if(existing){var oldVc=parseInt((existing.versionCode&&existing.versionCode.stringValue)||"0",10),newVc=parseInt(apkInfo.versionCode||"0",10);
 if(newVc<=oldVc){try{var vc2=parseInt((existing.versionCount&&existing.versionCount.integerValue)||"1",10);
 await fetch(FS+"/apps/"+id+"?updateMask.fieldPaths=price&updateMask.fieldPaths=versionCount&updateMask.fieldPaths=updatedAt",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields:{price:{stringValue:it.price},versionCount:{integerValue:String(vc2+1)},updatedAt:{stringValue:new Date().toISOString()}}})})}catch(e){}
 it.id=id;it.version=apkInfo.versionName;it.package=apkInfo.package;it.alreadyLatest=true;return it}
 msg.textContent="🔄 Naya version — purani listing update ho rahi hai..."}
-for(var i=0;i<chunks;i++){msg.textContent="⬆️ Upload ho raha hai... "+Math.round(i*100/chunks)+"%";
-var data=b64(await apkBlob.slice(i*CH,(i+1)*CH).arrayBuffer());
-var r=await fetch(FS+"/apps/"+id+"/chunks/"+i,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields:{data:{stringValue:data}}})});
-if(!r.ok)throw new Error("chunk "+r.status)}
+st={id:id,title:it.title,fileName:apkBlob.name||it.title+".apk",fileSize:apkBlob.size,
+price:it.price,priceNum:price.value,desc:it.desc,imgData:imgData,apkInfo:apkInfo,
+chunks:chunks,done:(st&&st.id===id)?(st.done||[]):[],checkedExisting:true,
+existing:existing?{versionCount:(existing.versionCount&&existing.versionCount.integerValue)||"1",
+downloads:(existing.downloads&&existing.downloads.integerValue)||"0",
+createdAt:existing.createdAt?existing.createdAt.stringValue:null}:null,
+startedAt:Date.now()};
+await savePending(st,apkBlob);
+}else{existing=st.existing?{versionCount:{integerValue:st.existing.versionCount},downloads:{integerValue:st.existing.downloads},createdAt:st.existing.createdAt?{stringValue:st.existing.createdAt}:null}:null}
+var doneSet={};(st.done||[]).forEach(function(i){doneSet[i]=1});
+var queue=[];for(var i=0;i<chunks;i++)if(!doneSet[i])queue.push(i);
+var doneCount=chunks-queue.length;
+function progress(){msg.textContent="⬆️ Upload ho raha hai... "+Math.round(doneCount*100/chunks)+"% ("+doneCount+"/"+chunks+") — page band ho jaye to Admin dobara khol kar Resume dabana, wahin se chalega."}
+progress();
+async function worker(){while(queue.length){var idx=queue.shift(),ok=false,lastErr=null;
+for(var t=0;t<3&&!ok;t++){try{
+var data=b64(await apkBlob.slice(idx*CH,(idx+1)*CH).arrayBuffer());
+var r=await fetch(FS+"/apps/"+id+"/chunks/"+idx,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields:{data:{stringValue:data}}})});
+if(!r.ok)throw new Error("chunk "+r.status);ok=true}catch(e){lastErr=e;await new Promise(function(r2){setTimeout(r2,1500*(t+1))})}}
+if(!ok)throw lastErr||new Error("chunk fail");
+doneSet[idx]=1;doneCount++;st.done=Object.keys(doneSet).map(Number);
+savePending(st,null);progress()}}
+var workers=[];for(var w=0;w<Math.min(6,queue.length);w++)workers.push(worker());
+await Promise.all(workers);
 var now=new Date().toISOString();
 var fields={name:{stringValue:it.title.slice(0,60)},category:{stringValue:"AppSeller"},description:{stringValue:it.desc},version:{stringValue:apkInfo.versionName||"1.0"},versionCount:{integerValue:String(existing?parseInt((existing.versionCount&&existing.versionCount.integerValue)||"1",10)+1:1)},size:{integerValue:String(apkBlob.size)},chunks:{integerValue:String(chunks)},fileName:{stringValue:it.title+".apk"},package:{stringValue:apkInfo.package||""},iconData:{stringValue:imgData||""},slug:{stringValue:id},sha256:{stringValue:apkInfo.sha256||""},permissions:{stringValue:(apkInfo.permissions||[]).join(",")},dangerous:{stringValue:(apkInfo.dangerous||[]).join(",")},sourceType:{stringValue:"upload"},sourceUrl:{stringValue:""},versionCode:{stringValue:String(apkInfo.versionCode||"")},externalUrl:{stringValue:""},downloads:{integerValue:String(existing?(existing.downloads&&existing.downloads.integerValue)||"0":"0")},historyJson:{stringValue:"[]"},createdAt:{stringValue:existing&&existing.createdAt?existing.createdAt.stringValue:now},updatedAt:{stringValue:now},price:{stringValue:it.price}};
 var r2=await fetch(FS+"/apps/"+id,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields:fields})});
@@ -92,16 +159,22 @@ var remote=docs.map(function(d){var f=d.fields||{};var g=function(k){return f[k]
 return{id:d.name.split("/").pop(),cat:"app",title:g("name"),price:g("price")||"Ask Price",desc:g("description"),img:g("iconData")||"logo.png",version:g("version"),package:g("package"),remote:true}});
 var local=items().filter(function(i){return !remote.some(function(x){return x.id===i.id||(x.package&&x.package===i.package)})});
 store(remote.concat(local));render()}catch(e){}}
-async function save(){
+async function save(resume){
+if(uploading)return;
 if(!apkBlob||!apkInfo)return alert("Pehle APK file choose karo");
 var pv=parseFloat(price.value);
 var it={id:"i"+Date.now(),cat:"app",title:apkInfo.name||"App",price:isNaN(pv)?"Ask Price":"Rs "+pv.toLocaleString(),
 desc:(apkInfo.name||"App")+" — Version "+(apkInfo.versionName||"")+". Payment confirm hone ke baad app mil jayegi.",img:imgData||"logo.png"};
-saveBtn.disabled=true;msg.textContent="⬆️ Upload ho raha hai...";
-try{it=await uploadApkToCloud(it)}catch(e){msg.textContent="⚠️ Cloud upload nahi hua ("+e.message+"), listing is mobile par save ho gayi."}
+uploading=true;saveBtn.disabled=true;msg.textContent="⬆️ Upload ho raha hai...";requestWake();
+var cloudOk=true;
+try{it=await uploadApkToCloud(it,resume)}catch(e){cloudOk=false;
+msg.textContent="⚠️ Upload ruk gaya ("+e.message+"). Fikar nahi — jitna ho chuka hai save hai. Internet theek ho to Resume dabao, wahin se aage chalega."}
+uploading=false;releaseWake();saveBtn.disabled=false;
+if(!cloudOk){showResume();return}
+await clearPending();
 var x=items().filter(function(i){return i.id!==it.id&&!(it.package&&i.package===it.package)});x.unshift(it);store(x);
 apkInfo=null;apkBlob=null;imgData="";apkPrev.innerHTML="";price.value="";pricePreview();document.getElementById("apkFile").value="";
-saveBtn.disabled=false;render();
+render();
 msg.textContent=it.alreadyLatest?"✅ Already latest — sirf qeemat update hui, duplicate nahi bana.":"✅ Saved! Website par nazar aayega."}
 function del(id){if(confirm("Delete this app?")){store(items().filter(function(i){return i.id!==id}));render()}}
 function render(){list.innerHTML=items().map(function(i){
