@@ -1,9 +1,9 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AppSeller — App Selling & Account Selling</title><meta name="description" content="Buy apps, USA/UK TikTok accounts, or both together. Pay with Easypaisa / JazzCash.">
-<link rel="icon" href="logo.webp"><style>
+<link rel="icon" href="logo.png"><style>
 *{box-sizing:border-box;margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif}body{background:#07130d;color:#fff;min-height:100vh;background-image:radial-gradient(800px 400px at 80% -10%,#14532d88,transparent),radial-gradient(700px 400px at 0 30%,#b4530955,transparent),linear-gradient(160deg,#07130d,#0b2417 55%,#07130d)}
 header{display:flex;align-items:center;gap:12px;padding:14px 18px;position:sticky;top:0;background:#07130dcc;backdrop-filter:blur(8px);z-index:5;border-bottom:1px solid #d4af3744}
-header img{width:52px;height:52px;border-radius:14px;object-fit:cover}header h1{font-size:24px}header h1 span{color:#f5c542}header p{font-size:12px;color:#cfe8d6}
+header img{width:72px;height:72px;border-radius:14px;object-fit:cover}header h1{font-size:24px}header h1 span{color:#f5c542}header p{font-size:12px;color:#cfe8d6}
 .hero{text-align:center;padding:30px 18px 6px}.hero h2{font-size:clamp(27px,6vw,44px)}.hero h2 span{color:#f5c542}.hero p{color:#d8eedd;margin-top:8px}
 .big3{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;padding:24px 18px;max-width:1100px;margin:auto}
 .opt{background:linear-gradient(160deg,#ffffff14,#ffffff06);border:2px solid #d4af3766;border-radius:24px;padding:30px 22px;text-align:center;cursor:pointer;box-shadow:0 14px 34px #0009;transition:.15s}
@@ -23,7 +23,7 @@ input{width:100%;padding:13px;margin:7px 0;border-radius:12px;border:1px solid #
 .status{background:#ffffff10;border:1px solid #d4af3744;border-radius:18px;padding:18px;max-width:640px;margin:18px auto;line-height:1.7}
 footer{text-align:center;padding:24px;color:#9fc7ab;font-size:13px}footer a{color:#f5c542}.hide{display:none}
 </style></head><body>
-<header><img src="logo.webp" alt="AppSeller"><div><h1>App<span>Seller</span></h1><p>App Selling • Account Selling • Both</p></div></header>
+<header><img src="logo.png" alt="AppSeller"><div><h1>App<span>Seller</span></h1><p>App Selling • Account Selling • Both</p></div></header>
 
 <div id="home">
 <section class="hero"><h2>What do you want to <span>buy?</span></h2><p>Choose one option. Pay with Easypaisa / JazzCash, send the screenshot, and get your delivery after confirmation.</p></section>
@@ -53,9 +53,9 @@ footer{text-align:center;padding:24px;color:#9fc7ab;font-size:13px}footer a{colo
 <footer>AppSeller • Safe deal, direct contact • <a href="admin.html">Admin</a></footer>
 <script>
 var SEED=[
-{id:"s1",cat:"app",title:"Amazing Facts Quiz App",price:"Ask Price",desc:"500 questions, Hindi/Urdu voiceover, Islam questions, daily 20 new questions, realistic pictures.",img:"logo.webp"},
-{id:"s2",cat:"usa",title:"USA TikTok Account",price:"Ask Price",desc:"USA TikTok account for sale. Full details after order confirmation.",img:"logo.webp"},
-{id:"s3",cat:"uk",title:"UK TikTok Account",price:"Ask Price",desc:"UK TikTok account for sale. Full details after order confirmation.",img:"logo.webp"}];
+{id:"s1",cat:"app",title:"Amazing Facts Quiz App",price:"Ask Price",desc:"500 questions, Hindi/Urdu voiceover, Islam questions, daily 20 new questions, realistic pictures.",img:"logo.png"},
+{id:"s2",cat:"usa",title:"USA TikTok Account",price:"Ask Price",desc:"USA TikTok account for sale. Full details after order confirmation.",img:"logo.png"},
+{id:"s3",cat:"uk",title:"UK TikTok Account",price:"Ask Price",desc:"UK TikTok account for sale. Full details after order confirmation.",img:"logo.png"}];
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function items(){try{var x=JSON.parse(localStorage.getItem("appseller_items"));return x&&x.length?x:SEED}catch(e){return SEED}}
 function settings(){try{return JSON.parse(localStorage.getItem("appseller_settings"))||{}}catch(e){return{}}}
