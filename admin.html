@@ -38,9 +38,26 @@ function store(x){localStorage.setItem("appseller_items",JSON.stringify(x))}
 function login(){if(pass.value===PASS){loginDiv()}else alert("Wrong passcode")}
 function loginDiv(){document.getElementById("login").style.display="none";panel.style.display="block";
 try{var st=JSON.parse(localStorage.getItem("appseller_settings"))||{};ep.value=st.easypaisa||"";jc.value=st.jazzcash||""}catch(e){}
-render();fetchRemote()}
-function saveSettings(){var st={};try{st=JSON.parse(localStorage.getItem("appseller_settings"))||{}}catch(e){}
-st.easypaisa=ep.value.trim();st.jazzcash=jc.value.trim();localStorage.setItem("appseller_settings",JSON.stringify(st));msg.textContent="✅ Numbers saved!"}
+render();fetchRemote();loadCloudSettings()}
+async function loadCloudSettings(){try{var r=await fetch(FS+"/apps/appseller-settings");if(!r.ok)return;var f=(await r.json()).fields||{};
+var g=function(k){return f[k]&&f[k].stringValue||""};if(g("category")==="AppSellerSettings"){ep.value=g("easypaisa");jc.value=g("jazzcash");
+localStorage.setItem("appseller_settings",JSON.stringify({easypaisa:ep.value,jazzcash:jc.value}))}}catch(e){}}
+async function saveSettings(){var st={easypaisa:ep.value.trim(),jazzcash:jc.value.trim()};
+localStorage.setItem("appseller_settings",JSON.stringify(st));msg.textContent="⏳ Numbers cloud par save ho rahe hain...";
+try{var now=new Date().toISOString(),cur=null;
+var r=await fetch(FS+"/apps/appseller-settings");if(r.ok)cur=(await r.json()).fields||{};
+var g=function(k){return cur&&cur[k]&&cur[k].stringValue||""};
+if(cur&&g("category")==="AppSellerSettings"){
+var vc=parseInt((cur.versionCount&&cur.versionCount.integerValue)||"1",10);
+var fields={easypaisa:{stringValue:st.easypaisa},jazzcash:{stringValue:st.jazzcash},versionCount:{integerValue:String(vc+1)},updatedAt:{stringValue:now}};
+var r2=await fetch(FS+"/apps/appseller-settings?updateMask.fieldPaths=easypaisa&updateMask.fieldPaths=jazzcash&updateMask.fieldPaths=versionCount&updateMask.fieldPaths=updatedAt",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields:fields})});
+if(!r2.ok)throw new Error(r2.status);
+}else{
+var fields2={name:{stringValue:"AppSeller Settings"},category:{stringValue:"AppSellerSettings"},size:{integerValue:"1"},downloads:{integerValue:"0"},versionCount:{integerValue:"1"},package:{stringValue:"appseller-settings"},createdAt:{stringValue:now},updatedAt:{stringValue:now},easypaisa:{stringValue:st.easypaisa},jazzcash:{stringValue:st.jazzcash}};
+var r3=await fetch(FS+"/apps?documentId=appseller-settings",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields:fields2})});
+if(!r3.ok)throw new Error(r3.status)}
+msg.textContent="✅ Numbers saved! Ab har buyer ko yehi numbers nazar aayenge."}
+catch(e){msg.textContent="⚠️ Cloud save nahi hua ("+e.message+"), numbers sirf is mobile par save hue."}}
 function pricePreview(){var v=parseFloat(price.value);pricePrev.textContent="Website par: "+(isNaN(v)?"Ask Price":"Rs "+v.toLocaleString())}
 document.getElementById("apkFile").onchange=async function(e){var f=e.target.files[0];if(!f)return;apkBlob=f;apkPrev.innerHTML="⏳ APK parh raha hoon...";msg.textContent="";
 try{apkInfo=await readApkInfo(f)}catch(err){apkInfo=null}
@@ -54,9 +71,10 @@ var id="appseller-"+it.title.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^
 var CH=600*1024,chunks=Math.ceil(apkBlob.size/CH),existing=null,exId=null;
 try{var lr=await fetch(FS+"/apps?pageSize=100");var lj=await lr.json();
 (lj.documents||[]).forEach(function(d){var f=d.fields||{};var g=function(k){return f[k]&&f[k].stringValue||""};
-if(d.name.indexOf("/apps/appseller-")>-1&&apkInfo.package&&g("package")===apkInfo.package){existing=f;exId=d.name.split("/").pop()}})}catch(e){}
+if(d.name.indexOf("/apps/appseller-")>-1&&d.name.indexOf("/apps/appseller-order-")<0&&apkInfo.package&&g("package")===apkInfo.package){existing=f;exId=d.name.split("/").pop()}})}catch(e){}
 if(existing){id=exId;var oldVc=parseInt((existing.versionCode&&existing.versionCode.stringValue)||"0",10),newVc=parseInt(apkInfo.versionCode||"0",10);
-if(newVc<=oldVc){try{await fetch(FS+"/apps/"+id+"?updateMask.fieldPaths=price",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields:{price:{stringValue:it.price}}})})}catch(e){}
+if(newVc<=oldVc){try{var vc2=parseInt((existing.versionCount&&existing.versionCount.integerValue)||"1",10);
+await fetch(FS+"/apps/"+id+"?updateMask.fieldPaths=price&updateMask.fieldPaths=versionCount&updateMask.fieldPaths=updatedAt",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields:{price:{stringValue:it.price},versionCount:{integerValue:String(vc2+1)},updatedAt:{stringValue:new Date().toISOString()}}})})}catch(e){}
 it.id=id;it.version=apkInfo.versionName;it.package=apkInfo.package;it.alreadyLatest=true;return it}
 msg.textContent="🔄 Naya version — purani listing update ho rahi hai..."}
 for(var i=0;i<chunks;i++){msg.textContent="⬆️ Upload ho raha hai... "+Math.round(i*100/chunks)+"%";
@@ -69,7 +87,7 @@ var r2=await fetch(FS+"/apps/"+id,{method:"PATCH",headers:{"Content-Type":"appli
 if(!r2.ok)throw new Error("save "+r2.status);
 it.id=id;it.version=apkInfo.versionName;it.package=apkInfo.package;return it}
 async function fetchRemote(){try{var r=await fetch(FS+"/apps?pageSize=100");var j=await r.json();
-var docs=(j.documents||[]).filter(function(d){return d.name.indexOf("/apps/appseller-")>-1});
+var docs=(j.documents||[]).filter(function(d){var f=d.fields||{};return d.name.indexOf("/apps/appseller-")>-1&&d.name.indexOf("/apps/appseller-order-")<0&&d.name.indexOf("/apps/appseller-settings")<0&&(!f.category||f.category.stringValue==="AppSeller")});
 var remote=docs.map(function(d){var f=d.fields||{};var g=function(k){return f[k]&&f[k].stringValue||""};
 return{id:d.name.split("/").pop(),cat:"app",title:g("name"),price:g("price")||"Ask Price",desc:g("description"),img:g("iconData")||"logo.png",version:g("version"),package:g("package"),remote:true}});
 var local=items().filter(function(i){return !remote.some(function(x){return x.id===i.id||(x.package&&x.package===i.package)})});

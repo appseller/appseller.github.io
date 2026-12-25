@@ -4,13 +4,39 @@
 <p>Yahan payment screenshot dekh kar <b>Confirm</b> karo. Confirm karte hi agla process shuru ho jayega: app khareeda hai to app delivery, account khareeda hai to account delivery, dono khareede hain to dono — buyer apne order code se dekh lega.</p>
 
 <div id="login"><input type="password" id="pass" placeholder="Passcode"><button onclick="login()">Login</button></div>
-<div id="panel" style="display:none"><h2>🧾 Payment Orders</h2><div id="orderList"></div></div>
+<div id="panel" style="display:none"><h2>🧾 Payment Orders</h2><button onclick="loadCloudOrders()">🔄 Refresh Orders</button><div id="orderList"></div></div>
 <script>
 var PASS="Hamza@2026";
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-function orders(){try{return JSON.parse(localStorage.getItem("appseller_orders"))||[]}catch(e){return[]}}
-function storeOrders(x){localStorage.setItem("appseller_orders",JSON.stringify(x))}
-function login(){if(document.getElementById("pass").value===PASS){loginEl=document.getElementById("login");loginEl.style.display="none";document.getElementById("panel").style.display="block";render()}else alert("Wrong passcode")}
+
+var FS="https://firestore.googleapis.com/v1/projects/applo-hamza786/databases/(default)/documents";
+function fsVal(v){if(v==null)return"";if(v.stringValue!==undefined)return v.stringValue;if(v.integerValue!==undefined)return parseInt(v.integerValue,10);if(v.booleanValue!==undefined)return v.booleanValue;return""}
+function fsFields(d){var o={},f=(d&&d.fields)||{};for(var k in f)o[k]=fsVal(f[k]);return o}
+function sf(s){return{stringValue:String(s==null?"":s)}}
+function intf(n){return{integerValue:String(parseInt(n,10)||0)}}
+async function fsGet(path){var r=await fetch(FS+path);if(!r.ok)throw new Error("get "+r.status);return fsFields(await r.json())}
+async function fsPatch(path,fields,mask){var q=mask?"?"+mask.map(function(m){return"updateMask.fieldPaths="+encodeURIComponent(m)}).join("&"):"";
+var r=await fetch(FS+path+q,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields:fields})});
+if(!r.ok)throw new Error("save "+r.status);return fsFields(await r.json())}
+async function fsCreate(id,fields){var r=await fetch(FS+"/apps?documentId="+encodeURIComponent(id),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields:fields})});
+if(!r.ok)throw new Error("create "+r.status);return fsFields(await r.json())}
+var cloudOrders=null;
+function orders(){if(cloudOrders)return cloudOrders;try{return JSON.parse(localStorage.getItem("appseller_orders"))||[]}catch(e){return[]}}
+function storeOrders(x){cloudOrders=x;try{localStorage.setItem("appseller_orders",JSON.stringify(x))}catch(e){}}
+async function loadCloudOrders(){try{
+var r=await fetch(FS+":runQuery",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({structuredQuery:{from:[{collectionId:"apps"}],where:{fieldFilter:{field:{fieldPath:"category"},op:"EQUAL",value:{stringValue:"AppSellerOrder"}}},limit:200}})});
+if(!r.ok)throw new Error(r.status);var rows=await r.json();
+var list=[];
+for(var i=0;i<rows.length;i++){var d=rows[i].document;if(!d)continue;var f=fsFields(d);
+if(String(f.package).indexOf("TEST")>-1)continue;
+var o={code:f.package,type:f.type,items:JSON.parse(f.itemsJson||"[]"),amount:f.amount,name:f.buyerName,phone:f.phone,gmail:f.gmail,gmailCode:f.gmailCode,status:f.status,delivery:f.delivery,appDelivery:f.appDelivery,accountDelivery:f.accountDelivery,time:f.createdAt,versionCount:f.versionCount,shot:""};
+try{var ch=await fsGet("/apps/appseller-order-"+o.code+"/chunks/shot0");o.shot=ch.data||""}catch(e){}
+list.push(o)}
+list.sort(function(a,b){return String(b.time).localeCompare(String(a.time))});
+var local=[];try{local=JSON.parse(localStorage.getItem("appseller_orders"))||[]}catch(e){}
+local.forEach(function(o){if(!list.some(function(x){return x.code===o.code}))list.push(o)});
+cloudOrders=list;render()}catch(e){render()}}
+function login(){if(document.getElementById("pass").value===PASS){loginEl=document.getElementById("login");loginEl.style.display="none";document.getElementById("panel").style.display="block";orderList.innerHTML='<div class="card">⏳ Orders cloud se aa rahe hain...</div>';loadCloudOrders()}else alert("Wrong passcode")}
 function typeLabel(o){return o.type==="both"?"📱+🎵 Both (App + Account)":o.type==="app"?"📱 App":"🎵 Account (USA/UK TikTok)"}
 function render(){var os=orders();orderList.innerHTML=os.length?os.map(function(o,i){
 var h='<div class="card"><span class="badge">'+typeLabel(o)+'</span> <b style="font-size:20px">'+esc(o.code)+'</b> • <span class="st">'+esc(o.status)+'</span><br>'+
@@ -29,5 +55,7 @@ var appEl=document.getElementById("appDel-"+i),accEl=document.getElementById("ac
 o.appDelivery=appEl?appEl.value.trim():"";o.accountDelivery=accEl?accEl.value.trim():"";
 var parts=[];if(o.appDelivery)parts.push("📱 App download:\n"+o.appDelivery);if(o.accountDelivery)parts.push("🎵 Account:\n"+o.accountDelivery);
 o.delivery=parts.join("\n\n");o.status=st;storeOrders(os);render();
+(async function(){try{var f=await fsGet("/apps/appseller-order-"+o.code);
+await fsPatch("/apps/appseller-order-"+o.code,{status:sf(st),delivery:sf(o.delivery),appDelivery:sf(o.appDelivery),accountDelivery:sf(o.accountDelivery),versionCount:intf((f.versionCount||1)+1),updatedAt:sf(new Date().toISOString())},["status","delivery","appDelivery","accountDelivery","versionCount","updatedAt"])}catch(e){alert("⚠️ Cloud update nahi hua, dobara try karo")}})();
 alert(st==="Confirmed"?"✅ Confirm ho gaya! Buyer apne order code "+o.code+" se delivery dekh sakta hai.":"Order reject ho gaya.")}
 </script></body></html>

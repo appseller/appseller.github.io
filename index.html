@@ -101,8 +101,21 @@ var SEED=[
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function items(){var x;try{x=JSON.parse(localStorage.getItem("appseller_items"))}catch(e){} var l=(x&&x.length)?x:SEED;
 return l.map(function(i){if(i.cat==="usa")i.price="Rs 100";if(i.cat==="uk")i.price="Rs 150";return i})}
-function settings(){try{return JSON.parse(localStorage.getItem("appseller_settings"))||{}}catch(e){return{}}}
+var cloudSettings=null;
+function settings(){if(cloudSettings)return cloudSettings;try{return JSON.parse(localStorage.getItem("appseller_settings"))||{}}catch(e){return{}}}
 function orders(){try{return JSON.parse(localStorage.getItem("appseller_orders"))||[]}catch(e){return[]}}
+
+var FS="https://firestore.googleapis.com/v1/projects/applo-hamza786/databases/(default)/documents";
+function fsVal(v){if(v==null)return"";if(v.stringValue!==undefined)return v.stringValue;if(v.integerValue!==undefined)return parseInt(v.integerValue,10);if(v.booleanValue!==undefined)return v.booleanValue;return""}
+function fsFields(d){var o={},f=(d&&d.fields)||{};for(var k in f)o[k]=fsVal(f[k]);return o}
+function sf(s){return{stringValue:String(s==null?"":s)}}
+function intf(n){return{integerValue:String(parseInt(n,10)||0)}}
+async function fsGet(path){var r=await fetch(FS+path);if(!r.ok)throw new Error("get "+r.status);return fsFields(await r.json())}
+async function fsPatch(path,fields,mask){var q=mask?"?"+mask.map(function(m){return"updateMask.fieldPaths="+encodeURIComponent(m)}).join("&"):"";
+var r=await fetch(FS+path+q,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields:fields})});
+if(!r.ok)throw new Error("save "+r.status);return fsFields(await r.json())}
+async function fsCreate(id,fields){var r=await fetch(FS+"/apps?documentId="+encodeURIComponent(id),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields:fields})});
+if(!r.ok)throw new Error("create "+r.status);return fsFields(await r.json())}
 function num(p){var n=parseFloat(String(p).replace(/[^0-9.]/g,""));return isNaN(n)?null:n}
 var mode="app",selApp=null,selAcc=null,order=null,shotData="";
 function home(){homeEl();function homeEl(){document.getElementById("home").classList.remove("hide");document.getElementById("listView").classList.add("hide");document.getElementById("payView").classList.add("hide")}scrollTo(0,0)}
@@ -137,18 +150,27 @@ payOut.innerHTML="";shotData="";bShot.value="";bGmail.value="";
 document.getElementById("gmailBox").classList.toggle("hide",!sel.some(function(i){return i.cat!=="app"}));
 document.getElementById("listView").classList.add("hide");document.getElementById("home").classList.add("hide");document.getElementById("payView").classList.remove("hide");scrollTo(0,0)}
 document.getElementById("bShot").onchange=function(e){var f=e.target.files[0];if(!f)return;var img=new Image(),r=new FileReader();
-r.onload=function(){img.onload=function(){var c=document.createElement("canvas"),s=Math.min(1,900/img.width);c.width=img.width*s;c.height=img.height*s;
-c.getContext("2d").drawImage(img,0,0,c.width,c.height);shotData=c.toDataURL("image/jpeg",0.75)};img.src=r.result};r.readAsDataURL(f)};
-function submitOrder(){if(!bName.value.trim()||!bPhone.value.trim())return alert("Name aur phone number likho");
+r.onload=function(){img.onload=function(){var c=document.createElement("canvas"),s=Math.min(1,700/img.width);c.width=img.width*s;c.height=img.height*s;
+c.getContext("2d").drawImage(img,0,0,c.width,c.height);shotData=c.toDataURL("image/jpeg",0.65)};img.src=r.result};r.readAsDataURL(f)};
+async function submitOrder(){if(!bName.value.trim()||!bPhone.value.trim())return alert("Name aur phone number likho");
 var needGmail=order.items.some(function(i){return i.cat!=="app"});
 if(needGmail&&!/^[^@\s]+@gmail\.com$/i.test(bGmail.value.trim()))return alert("Apni NEW Gmail sahi likho (example@gmail.com)");
 if(!shotData)return alert("Payment screenshot upload karo");
-var code="AS-"+Math.floor(1000+Math.random()*9000);
-var o={code:code,type:order.type,items:order.items,amount:order.amount,name:bName.value.trim(),phone:bPhone.value.trim(),gmail:needGmail?bGmail.value.trim():"",gmailCode:"",shot:shotData,status:"Pending",delivery:"",time:new Date().toISOString()};
-var all=orders();all.unshift(o);try{localStorage.setItem("appseller_orders",JSON.stringify(all))}catch(e){return alert("Screenshot bohat bara hai, chota screenshot bhejo")}
-payOut.innerHTML='<div class="status">✅ <b>Order received!</b><br>Your order code: <b style="color:#f5c542;font-size:22px">'+code+'</b><br>Keep this code safe. After payment confirmation, check status on home page with this code.'+(needGmail?' A code will come on your Gmail — enter it there.':'')+'</div>'}
-function checkOrder(){var code=codeIn.value.trim().toUpperCase();var o=orders().find(function(x){return x.code===code});
-if(!o){codeOut.innerHTML='<p style="margin-top:10px;color:#fca5a5">Order not found on this device. Check the code.</p>';return}
+var chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",code="AS-";for(var i=0;i<6;i++)code+=chars[Math.floor(Math.random()*chars.length)];
+var now=new Date().toISOString();
+var o={code:code,type:order.type,items:order.items,amount:order.amount,name:bName.value.trim(),phone:bPhone.value.trim(),gmail:needGmail?bGmail.value.trim():"",gmailCode:"",shot:shotData,status:"Pending",delivery:"",time:now};
+var all=orders();all.unshift(o);try{localStorage.setItem("appseller_orders",JSON.stringify(all))}catch(e){}
+payOut.innerHTML='<div class="status">⏳ Order bhej raha hoon...</div>';
+var cloudOk=false;
+try{
+await fsCreate("appseller-order-"+code,{name:sf("Order "+code),category:sf("AppSellerOrder"),size:intf(1),downloads:intf(0),versionCount:intf(1),package:sf(code),createdAt:sf(now),updatedAt:sf(now),type:sf(o.type),itemsJson:sf(JSON.stringify(o.items)),amount:sf(o.amount),buyerName:sf(o.name),phone:sf(o.phone),gmail:sf(o.gmail),gmailCode:sf(""),status:sf("Pending"),delivery:sf(""),appDelivery:sf(""),accountDelivery:sf("")});
+if(shotData&&shotData.length<=850000)await fsPatch("/apps/appseller-order-"+code+"/chunks/shot0",{data:sf(shotData)});
+cloudOk=true}catch(e){}
+payOut.innerHTML='<div class="status">✅ <b>Order received!</b><br>Your order code: <b style="color:#f5c542;font-size:22px">'+code+'</b><br>Keep this code safe. After payment confirmation, check status on home page with this code.'+(needGmail?' A code will come on your Gmail — enter it there.':'')+(cloudOk?'':'<br>⚠️ Internet slow hai — order is mobile par save hai, seller ko WhatsApp par code bhej do.')+'</div>'}
+async function checkOrder(){var code=codeIn.value.trim().toUpperCase();var o=null;
+try{var f=await fsGet("/apps/appseller-order-"+code);if(f.category==="AppSellerOrder")o={code:code,type:f.type,items:JSON.parse(f.itemsJson||"[]"),amount:f.amount,name:f.buyerName,phone:f.phone,gmail:f.gmail,gmailCode:f.gmailCode,status:f.status,delivery:f.delivery,time:f.createdAt,versionCount:f.versionCount}}catch(e){}
+if(!o)o=orders().find(function(x){return x.code===code});
+if(!o){codeOut.innerHTML='<p style="margin-top:10px;color:#fca5a5">Order not found. Check the code sahi likha hai?</p>';return}
 var h='<div class="status" style="margin:12px 0 0">Order <b>'+esc(o.code)+'</b> — '+esc(o.items.map(function(i){return i.title}).join(" + "))+'<br>Amount: '+esc(o.amount)+'<br>Status: <b style="color:#f5c542">'+esc(o.status)+'</b>';
 if(o.status==="Confirmed"&&o.delivery)h+='<br><br>🎁 <b>Your delivery:</b><br>'+esc(o.delivery).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" style="color:#f5c542;font-weight:800">$1</a>').replace(/\n/g,"<br>");
 if(o.status==="Pending")h+='<br>Payment is being checked. Please wait for confirmation.';
@@ -158,13 +180,18 @@ if(o.gmailCode)h+='<br>✅ Code received: <b>'+esc(o.gmailCode)+'</b> — your a
 else if(o.status!=="Rejected")h+='<br><b>Enter the confirmation code TikTok sent to your Gmail (asked when your ID/account is created):</b><input id="gmailCodeIn" placeholder="TikTok confirmation code from Gmail"><button class="buy" onclick="saveGmailCode(\''+o.code+'\')">✅ Send Code</button>'}
 codeOut.innerHTML=h+'</div>'}
 
-function saveGmailCode(code){var v=document.getElementById("gmailCodeIn").value.trim();if(!v)return alert("Code likho");
-var all=orders(),o=all.find(function(x){return x.code===code});if(!o)return;o.gmailCode=v;
-try{localStorage.setItem("appseller_orders",JSON.stringify(all))}catch(e){}
-codeOut.innerHTML='<div class="status" style="margin:12px 0 0">✅ Code mil gaya! Your TikTok account will be made on <b>'+esc(o.gmail)+'</b>. Check status again with your order code.</div>'}
-async function fetchRemote(){try{var FS="https://firestore.googleapis.com/v1/projects/applo-hamza786/databases/(default)/documents";
+async function saveGmailCode(code){var v=document.getElementById("gmailCodeIn").value.trim();if(!v)return alert("Code likho");
+var all=orders(),o=all.find(function(x){return x.code===code});if(o){o.gmailCode=v;try{localStorage.setItem("appseller_orders",JSON.stringify(all))}catch(e){}}
+try{var f=await fsGet("/apps/appseller-order-"+code);
+await fsPatch("/apps/appseller-order-"+code,{gmailCode:sf(v),versionCount:intf((f.versionCount||1)+1),updatedAt:sf(new Date().toISOString())},["gmailCode","versionCount","updatedAt"])}catch(e){}
+codeOut.innerHTML='<div class="status" style="margin:12px 0 0">✅ Code mil gaya! Your TikTok account will be made on <b>'+esc(o?o.gmail:"")+'</b>. Check status again with your order code.</div>'}
+async function fetchSettings(){try{var f=await fsGet("/apps/appseller-settings");
+if(f.category==="AppSellerSettings"){cloudSettings={easypaisa:f.easypaisa||"",jazzcash:f.jazzcash||""};
+try{localStorage.setItem("appseller_settings",JSON.stringify(cloudSettings))}catch(e){}}}catch(e){}}
+fetchSettings();
+async function fetchRemote(){try{
 var r=await fetch(FS+"/apps?pageSize=100");var j=await r.json();
-var remote=(j.documents||[]).filter(function(d){return d.name.indexOf("/apps/appseller-")>-1}).map(function(d){var f=d.fields||{};var g=function(k){return f[k]&&f[k].stringValue||""};
+var remote=(j.documents||[]).filter(function(d){var f=d.fields||{};return d.name.indexOf("/apps/appseller-")>-1&&d.name.indexOf("/apps/appseller-order-")<0&&d.name.indexOf("/apps/appseller-settings")<0&&(!f.category||f.category.stringValue==="AppSeller")}).map(function(d){var f=d.fields||{};var g=function(k){return f[k]&&f[k].stringValue||""};
 return{id:d.name.split("/").pop(),cat:"app",title:g("name"),price:g("price")||"Ask Price",desc:g("description")||("Version "+g("version")),img:g("iconData")||"logo.png",version:g("version"),package:g("package")}});
 if(remote.length){var local=items().filter(function(i){return !remote.some(function(x){return x.id===i.id||(x.package&&x.package===i.package)})});
 localStorage.setItem("appseller_items",JSON.stringify(remote.concat(local)));}}catch(e){}}
