@@ -80,7 +80,7 @@ async function idbDel(store,key){var db=await idb();return new Promise(function(
 async function savePending(st,blob){pendingState=st;
 try{localStorage.setItem("appseller_pending",JSON.stringify(st))}catch(e){}
 try{await idbPut("state","pending",st)}catch(e){}
-if(blob){try{await idbPut("file","pending",blob);st.hasBlob=true}catch(e){st.hasBlob=false}
+if(blob){try{await Promise.race([idbPut("file","pending",blob),new Promise(function(r2){setTimeout(r2,8000)})]);st.hasBlob=true}catch(e){st.hasBlob=false}
 try{localStorage.setItem("appseller_pending",JSON.stringify(st));await idbPut("state","pending",st)}catch(e){}}}
 async function loadPending(){var st=null;
 try{st=await idbGet("state","pending")}catch(e){}
@@ -112,7 +112,7 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
 window.addEventListener("online",function(){if(!uploading&&pendingState&&panel.style.display!=="none")showResume()});
 function b64(blob){return new Promise(function(res,rej){var fr=new FileReader();fr.onload=function(){var r=String(fr.result);res(r.slice(r.indexOf(",")+1))};fr.onerror=rej;fr.readAsDataURL(blob)})}
 async function uploadApkToCloud(it,resume){
-var CH=(resume&&pendingState&&pendingState.chunkSize)?pendingState.chunkSize:750*1024,chunks=Math.ceil(apkBlob.size/CH),existing=null;
+var CH=600*1024;if(resume&&pendingState&&pendingState.chunkSize&&pendingState.chunkSize!==CH){pendingState.done=[];pendingState.chunks=Math.ceil(apkBlob.size/CH);pendingState.chunkSize=CH}var chunks=Math.ceil(apkBlob.size/CH),existing=null;
 var st=(resume&&pendingState)?pendingState:null;
 var id=st&&st.id?st.id:"appseller-"+it.title.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
 if(!st||!st.checkedExisting){
@@ -135,22 +135,22 @@ await savePending(st,apkBlob);
 }else{existing=st.existing?{versionCount:{integerValue:st.existing.versionCount},downloads:{integerValue:st.existing.downloads},createdAt:st.existing.createdAt?{stringValue:st.existing.createdAt}:null}:null}
 var doneSet={};(st.done||[]).forEach(function(i){doneSet[i]=1});
 var queue=[];for(var i=0;i<chunks;i++)if(!doneSet[i])queue.push(i);
-var doneCount=chunks-queue.length,qpos=0,upStart=Date.now(),startDone=doneCount,lastSave=0,lastProg=0;
+var doneCount=chunks-queue.length,qpos=0,stopped=false,upStart=Date.now(),startDone=doneCount,lastSave=0,lastProg=0;
 function progress(force){var now=Date.now();if(!force&&now-lastProg<250)return;lastProg=now;
 var sent=Math.min(apkBlob.size,doneCount*CH),secs=Math.max(0.1,(now-upStart)/1000),mbps=((doneCount-startDone)*CH/1048576/secs).toFixed(2);
 var eta=doneCount>startDone?Math.ceil((chunks-doneCount)/((doneCount-startDone)/secs))+"s left":"";
 msg.textContent="⬆️ Upload "+Math.round(doneCount*100/chunks)+"% ("+(sent/1048576).toFixed(1)+"/"+(apkBlob.size/1048576).toFixed(1)+" MB • "+mbps+" MB/s "+eta+") — Resume wahin se chalega jahan ruka."}
 progress(true);
-async function worker(){while(qpos<queue.length){var idx=queue[qpos++],ok=false,lastErr=null;
-for(var t=0;t<4&&!ok;t++){try{
+async function worker(){while(!stopped&&qpos<queue.length){var idx=queue[qpos++],ok=false,lastErr=null;
+for(var t=0;t<6&&!ok;t++){try{
 var data=await b64(apkBlob.slice(idx*CH,(idx+1)*CH));
 var r=await fetch(FS+"/apps/"+id+"/chunks/"+idx,{method:"PATCH",headers:{"Content-Type":"application/json"},body:'{"fields":{"data":{"stringValue":"'+data+'"}}}',cache:"no-store"});
-if(!r.ok)throw new Error("chunk "+r.status);ok=true}catch(e){lastErr=e;if(t<3)await new Promise(function(r2){setTimeout(r2,300*(t+1)+Math.random()*200)})}}
-if(!ok){st.done=Object.keys(doneSet).map(Number);await savePending(st,null);throw lastErr||new Error("chunk fail")}
+if(!r.ok)throw new Error("chunk "+r.status);ok=true}catch(e){lastErr=e;if(t<5)await new Promise(function(r2){setTimeout(r2,500*(t+1)+Math.random()*300)})}}
+if(!ok){stopped=true;st.done=Object.keys(doneSet).map(Number);await savePending(st,null);throw lastErr||new Error("chunk fail")}
 doneSet[idx]=1;doneCount++;
 var now=Date.now();if(now-lastSave>1000){lastSave=now;st.done=Object.keys(doneSet).map(Number);savePending(st,null)}
 progress()}}
-var workers=[];for(var w=0;w<Math.min(12,queue.length);w++)workers.push(worker());
+var workers=[];for(var w=0;w<Math.min(6,queue.length);w++)workers.push(worker());
 await Promise.all(workers);progress(true);
 var now=new Date().toISOString();
 var fields={name:{stringValue:it.title.slice(0,60)},category:{stringValue:"AppSeller"},description:{stringValue:it.desc},version:{stringValue:apkInfo.versionName||"1.0"},versionCount:{integerValue:String(existing?parseInt((existing.versionCount&&existing.versionCount.integerValue)||"1",10)+1:1)},size:{integerValue:String(apkBlob.size)},chunks:{integerValue:String(chunks)},fileName:{stringValue:it.title+".apk"},package:{stringValue:apkInfo.package||""},iconData:{stringValue:imgData||""},slug:{stringValue:id},sha256:{stringValue:apkInfo.sha256||""},permissions:{stringValue:(apkInfo.permissions||[]).join(",")},dangerous:{stringValue:(apkInfo.dangerous||[]).join(",")},sourceType:{stringValue:"upload"},sourceUrl:{stringValue:""},versionCode:{stringValue:String(apkInfo.versionCode||"")},externalUrl:{stringValue:""},downloads:{integerValue:String(existing?(existing.downloads&&existing.downloads.integerValue)||"0":"0")},historyJson:{stringValue:"[]"},createdAt:{stringValue:existing&&existing.createdAt?existing.createdAt.stringValue:now},updatedAt:{stringValue:now},price:{stringValue:it.price}};
