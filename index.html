@@ -22,9 +22,10 @@ header img{width:72px;height:72px;border-radius:14px;object-fit:cover}header h1{
 input{width:100%;padding:13px;margin:7px 0;border-radius:12px;border:1px solid #d4af3766;background:#ffffff14;color:#fff;font-size:16px}
 .status{background:#ffffff10;border:1px solid #d4af3744;border-radius:18px;padding:18px;max-width:640px;margin:18px auto;line-height:1.7}
 footer{text-align:center;padding:24px;color:#9fc7ab;font-size:13px}footer a{color:#f5c542}.hide{display:none}.tt{background:#000;text-align:center;padding:22px 10px 14px}.tt svg{width:86px;height:86px}.tt .ttl{font-size:20px;font-weight:900;letter-spacing:.5px;margin-top:6px}.tt .ttl span{color:#25f4ee}.tt .ttl b{color:#fe2c55}
-.helpline{background:linear-gradient(90deg,#b45309,#f5c542,#b45309);color:#111;text-align:center;font-weight:900;padding:10px 14px;font-size:16px}.helpline a{color:#111;text-decoration:underline}
+.chatbar{background:linear-gradient(90deg,#b45309,#f5c542,#b45309);text-align:center;padding:8px}.chatbar button{background:#111;color:#f5c542;border:0;font-weight:900;padding:10px 22px;border-radius:999px;font-size:16px;cursor:pointer}.chatbox{position:fixed;inset:auto 12px 12px 12px;max-width:440px;margin:auto;background:#0b2417;border:2px solid #f5c542;border-radius:20px;padding:18px;z-index:20;box-shadow:0 18px 50px #000c}.chatbox h3{color:#f5c542}.chatbox textarea{width:100%;padding:13px;margin:7px 0;border-radius:12px;border:1px solid #d4af3766;background:#ffffff14;color:#fff;font-size:16px}
 </style></head><body>
-<div class="helpline">📞 Helpline: <span id="hlNum">number will be added</span> — call if any problem</div>
+<div class="chatbar"><button onclick="toggleChat()">💬 Problem? Chat here</button></div>
+<div id="chatBox" class="chatbox hide"><h3>💬 Problem? Chat here</h3><p style="color:#d8eedd;margin:6px 0">Write your name and problem. Seller will reply.</p><input id="chatName" placeholder="Your name"><textarea id="chatMsg" rows="3" placeholder="Your problem / message"></textarea><button class="buy" onclick="sendChat()">Send Message</button><button class="back" onclick="toggleChat()">Close</button><div id="chatOut"></div></div>
 <header><img src="logo.png" alt="AppSeller"><div><h1>App<span>Seller</span></h1><p>App Selling • Account Selling • Both</p></div></header>
 
 <div id="home">
@@ -64,7 +65,8 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){retur
 function items(){var x;try{x=JSON.parse(localStorage.getItem("appseller_items"))}catch(e){} var l=(x&&x.length)?x:SEED;
 return l.map(function(i){if(i.cat==="usa")i.price="Rs 100";if(i.cat==="uk")i.price="Rs 150";return i})}
 function settings(){try{return JSON.parse(localStorage.getItem("appseller_settings"))||{}}catch(e){return{}}}
-(function(){var h=settings().helpline;var e=document.getElementById("hlNum");if(h){e.innerHTML='<a href="tel:'+esc(h.replace(/[^0-9+]/g,""))+'">'+esc(h)+'</a>'}})();
+function toggleChat(){document.getElementById("chatBox").classList.toggle("hide")}
+function sendChat(){var n=document.getElementById("chatName").value.trim(),m=document.getElementById("chatMsg").value.trim();if(!n||!m)return alert("Name aur message likho");var all;try{all=JSON.parse(localStorage.getItem("appseller_chats"))||[]}catch(e){all=[]}all.unshift({name:n,message:m,time:new Date().toISOString()});try{localStorage.setItem("appseller_chats",JSON.stringify(all))}catch(e){}document.getElementById("chatMsg").value="";document.getElementById("chatOut").innerHTML='<p style="color:#86efac;margin-top:10px">✅ Message bhej diya gaya. Seller jald jawab dega.</p>'}
 function orders(){try{return JSON.parse(localStorage.getItem("appseller_orders"))||[]}catch(e){return[]}}
 function num(p){var n=parseFloat(String(p).replace(/[^0-9.]/g,""));return isNaN(n)?null:n}
 var mode="app",selApp=null,selAcc=null,order=null,shotData="";
