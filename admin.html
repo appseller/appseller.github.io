@@ -63,11 +63,22 @@ price.focus()};
 function b64(buf){var b=new Uint8Array(buf),s="";for(var i=0;i<b.length;i+=32768)s+=String.fromCharCode.apply(null,b.subarray(i,i+32768));return btoa(s)}
 async function uploadApkToCloud(it){if(!apkBlob||!apkInfo)return it;
 var id="appseller-"+it.title.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");var CH=600*1024,chunks=Math.ceil(apkBlob.size/CH);
+// Re-upload = update, not duplicate: same package already on site?
+var existing=null,exId=null;
+try{var lr=await fetch(FS+"/apps?pageSize=100");var lj=await lr.json();
+(lj.documents||[]).forEach(function(d){var f=d.fields||{};var g=function(k){return f[k]&&f[k].stringValue||""};
+if(d.name.indexOf("/apps/appseller-")>-1&&apkInfo.package&&g("package")===apkInfo.package){existing=f;exId=d.name.split("/").pop()}})}catch(e){}
+if(existing){id=exId;var oldVc=parseInt((existing.versionCode&&existing.versionCode.stringValue)||"0",10),newVc=parseInt(apkInfo.versionCode||"0",10);
+if(newVc<=oldVc){ // same/older: already latest, only price update
+try{await fetch(FS+"/apps/"+id+"?updateMask.fieldPaths=price",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields:{price:{stringValue:it.price}}})})}catch(e){}
+apkPrev.innerHTML="✅ <b>Already latest</b> — ye version pehle se website par hai. Sirf qeemat update ho gayi: "+esc(it.price);
+it.id=id;it.version=apkInfo.versionName;it.package=apkInfo.package;it.alreadyLatest=true;return it}
+apkPrev.innerHTML="🔄 Naya version — purani listing update ho rahi hai (duplicate nahi banega)..."}
 for(var i=0;i<chunks;i++){apkPrev.innerHTML="⬆️ Upload ho raha hai... "+Math.round(i*100/chunks)+"%";
 var data=b64(await apkBlob.slice(i*CH,(i+1)*CH).arrayBuffer());
 var r=await fetch(FS+"/apps/"+id+"/chunks/"+i,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields:{data:{stringValue:data}}})});
 if(!r.ok)throw new Error("chunk "+r.status)}
-var now=new Date().toISOString();var fields={name:{stringValue:it.title.slice(0,60)},category:{stringValue:"AppSeller"},description:{stringValue:it.desc},version:{stringValue:apkInfo.versionName||"1.0"},versionCount:{integerValue:"1"},size:{integerValue:String(apkBlob.size)},chunks:{integerValue:String(chunks)},fileName:{stringValue:it.title+".apk"},package:{stringValue:apkInfo.package||""},iconData:{stringValue:imgData||""},slug:{stringValue:id},sha256:{stringValue:apkInfo.sha256||""},permissions:{stringValue:(apkInfo.permissions||[]).join(",")},dangerous:{stringValue:(apkInfo.dangerous||[]).join(",")},sourceType:{stringValue:"upload"},sourceUrl:{stringValue:""},versionCode:{stringValue:String(apkInfo.versionCode||"")},externalUrl:{stringValue:""},downloads:{integerValue:"0"},historyJson:{stringValue:"[]"},createdAt:{stringValue:now},updatedAt:{stringValue:now},price:{stringValue:it.price}};
+var now=new Date().toISOString();var fields={name:{stringValue:it.title.slice(0,60)},category:{stringValue:"AppSeller"},description:{stringValue:it.desc},version:{stringValue:apkInfo.versionName||"1.0"},versionCount:{integerValue:String(existing?parseInt((existing.versionCount&&existing.versionCount.integerValue)||"1",10)+1:1)},size:{integerValue:String(apkBlob.size)},chunks:{integerValue:String(chunks)},fileName:{stringValue:it.title+".apk"},package:{stringValue:apkInfo.package||""},iconData:{stringValue:imgData||""},slug:{stringValue:id},sha256:{stringValue:apkInfo.sha256||""},permissions:{stringValue:(apkInfo.permissions||[]).join(",")},dangerous:{stringValue:(apkInfo.dangerous||[]).join(",")},sourceType:{stringValue:"upload"},sourceUrl:{stringValue:""},versionCode:{stringValue:String(apkInfo.versionCode||"")},externalUrl:{stringValue:""},downloads:{integerValue:String(existing?(existing.downloads&&existing.downloads.integerValue)||"0":"0")},historyJson:{stringValue:"[]"},createdAt:{stringValue:existing&&existing.createdAt?existing.createdAt.stringValue:now},updatedAt:{stringValue:now},price:{stringValue:it.price}};
 var r2=await fetch(FS+"/apps/"+id,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields:fields})});
 if(!r2.ok)throw new Error("save "+r2.status);it.id=id;it.version=apkInfo.versionName;it.package=apkInfo.package;return it}
 async function fetchRemote(){try{var r=await fetch(FS+"/apps?pageSize=100");var j=await r.json();var docs=(j.documents||[]).filter(function(d){return d.name.indexOf("/apps/appseller-")>-1});
@@ -77,7 +88,7 @@ store(remote.concat(local));render()}catch(e){}}
 
 async function save(){var x=items();var pv=parseFloat(price.value);var it={id:editId||"i"+Date.now(),cat:cat.value,title:title.value.trim(),price:isNaN(pv)?"Ask Price":"Rs "+pv.toLocaleString(),desc:desc.value.trim(),img:imgData||"logo.png"};if(!it.title)return alert("Title likho");
 try{it=await uploadApkToCloud(it)}catch(e){alert("Cloud upload nahi hua ("+e.message+"), listing is mobile par save ho gayi hai.")}
-x=items();if(editId||x.some(function(i){return i.id===it.id})){x=x.map(function(i){return i.id===(editId||it.id)?it:i});if(!x.some(function(i){return i.id===it.id}))x.unshift(it)}else x.unshift(it);store(x);resetForm();render();alert("Saved! Website par nazar aayega.")}
+x=items();if(editId||x.some(function(i){return i.id===it.id})){x=x.map(function(i){return i.id===(editId||it.id)?it:i});if(!x.some(function(i){return i.id===it.id}))x.unshift(it)}else x.unshift(it);store(x);resetForm();render();alert(it.alreadyLatest?"Already latest — sirf qeemat update hui, duplicate nahi bana.":"Saved! Website par nazar aayega.")}
 function resetForm(){editId=null;imgData="";apkInfo=null;apkBlob=null;apkPrev.innerHTML="";title.value=price.value=desc.value="";pricePreview();formTitle.textContent="Add Listing (App / Account)"}
 function edit(id){var i=items().find(function(x){return x.id===id});editId=id;cat.value=i.cat;title.value=i.title;price.value=String(i.price).replace(/[^0-9.]/g,"");pricePreview();desc.value=i.desc;imgData=i.img;formTitle.textContent="Edit Listing";scrollTo(0,0)}
 function del(id){if(confirm("Delete this listing?")){store(items().filter(function(i){return i.id!==id}));render()}}

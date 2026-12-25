@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /confirm.html
+
+Sitemap: https://appseller.github.io/sitemap.xml
