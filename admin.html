@@ -6,6 +6,8 @@
 
 <h2>💳 Payment Numbers</h2>
 <input id="ep" placeholder="Easypaisa number"><input id="jc" placeholder="JazzCash number">
+<h2>📞 Helpline Number</h2>
+<input id="hl" placeholder="Helpline number (website ke upar nazar aayega)">
 <button onclick="saveSettings()">Save Numbers</button>
 
 <h2>🧾 Orders — Confirm Payment</h2><div id="orderList"></div>
@@ -37,9 +39,9 @@ function store(x){localStorage.setItem("appseller_items",JSON.stringify(x))}
 function orders(){try{return JSON.parse(localStorage.getItem("appseller_orders"))||[]}catch(e){return[]}}
 function storeOrders(x){localStorage.setItem("appseller_orders",JSON.stringify(x))}
 function login(){if(document.getElementById("pass").value===PASS){document.getElementById("login").style.display="none";document.getElementById("panel").style.display="block";
-try{var st=JSON.parse(localStorage.getItem("appseller_settings"))||{};ep.value=st.easypaisa||"";jc.value=st.jazzcash||""}catch(e){}
+try{var st=JSON.parse(localStorage.getItem("appseller_settings"))||{};ep.value=st.easypaisa||"";jc.value=st.jazzcash||"";hl.value=st.helpline||""}catch(e){}
 render();renderOrders();fetchRemote()}else alert("Wrong passcode")}
-function saveSettings(){localStorage.setItem("appseller_settings",JSON.stringify({easypaisa:ep.value.trim(),jazzcash:jc.value.trim()}));alert("Payment numbers saved!")}
+function saveSettings(){localStorage.setItem("appseller_settings",JSON.stringify({easypaisa:ep.value.trim(),jazzcash:jc.value.trim(),helpline:hl.value.trim()}));alert("Numbers saved! Helpline website ke upar nazar aayegi.")}
 function renderOrders(){var os=orders();orderList.innerHTML=os.length?os.map(function(o,i){
 return '<div class="card"><b style="font-size:19px">'+esc(o.code)+'</b> • <span class="st">'+esc(o.status)+'</span><br>'+
 esc(o.items.map(function(x){return x.title}).join(" + "))+'<br>Amount: <b>'+esc(o.amount)+'</b> • Type: '+esc(o.type)+
