@@ -179,10 +179,13 @@ var stages=["⏳ Pending — payment check ho rahi hai","✅ Confirmed — payme
 h+='<div style="background:#00000033;border:2px solid #f5c542;border-radius:14px;padding:14px;margin-top:12px;text-align:left"><b style="color:#f5c542;font-size:20px">'+stages[cur]+'</b><br>'+stages.map(function(x,xi){return (xi<cur?'✅ ':xi===cur?'👉 ':'⬜ ')+x}).join('<br>')+'</div>';
 if(cur===5)h+='<div style="background:#14532d;border:2px solid #22c55e;border-radius:14px;padding:14px;margin-top:12px"><b style="font-size:24px">🎉 TikTok Done ✅</b><br>Aapka TikTok account ban gaya hai!'+(o.accountDelivery?'<br><br>'+esc(o.accountDelivery).replace(/\n/g,"<br>"):'')+'</div>'}
 
+var appItems0=o.items.filter(function(i){return i.cat==="app"});
+if(appItems0.length&&o.status==="Pending")h+='<div style="background:#00000033;border:3px solid #f5c542;border-radius:16px;padding:22px;margin-top:14px;text-align:center"><b style="color:#f5c542;font-size:38px;letter-spacing:3px">⏳ WAITING...</b><br><br><b style="font-size:18px">Payment check ho rahi hai</b><br>Seller confirm kare ga to yahan <b>Download APK</b> ka button khud aa jayega.<br>Ye page khula rakho — har 20 second mein khud check hota hai.</div>';
+if(appItems0.length&&o.status!=="Rejected"){var acur=o.status==="Confirmed"?2:0;var astages=["⏳ WAITING — payment check ho rahi hai","✅ Confirmed — payment confirm ho gayi","⬇️ App Ready — Download APK"];h+='<div style="background:#00000033;border:2px solid #22c55e;border-radius:14px;padding:14px;margin-top:12px;text-align:left"><b style="color:#22c55e;font-size:20px">'+astages[acur]+'</b><br>'+astages.map(function(x,xi){return (xi<acur?'✅ ':xi===acur?'👉 ':'⬜ ')+x}).join('<br>')+'</div>'}
 if(o.status==="Confirmed"){
 var appItems=o.items.filter(function(i){return i.cat==="app"});
 appItems.forEach(function(i,ai){var lid=resolveListingId(i);
-h+='<br><br>🎁 <b>Your app is ready:</b> '+esc(i.title)+'<br><button class="buy" id="dlBtn-'+ai+'" onclick="downloadApk(\''+esc(lid)+'\',\''+esc(i.title)+'\',this)">⬇️ Download APK — '+esc(i.title)+'</button><div id="dlMsg-'+ai+'" style="margin-top:8px"></div>'});
+h+='<div style="background:#14532d;border:3px solid #22c55e;border-radius:16px;padding:18px;margin-top:14px;text-align:center"><b style="font-size:26px">🎉 App Ready Hai!</b><br>'+esc(i.title)+'<br><button class="buy" style="font-size:22px;padding:18px" id="dlBtn-'+ai+'" onclick="downloadApk(\''+esc(lid)+'\',\''+esc(i.title)+'\',this)">⬇️ Download APK — '+esc(i.title)+'</button><div id="dlMsg-'+ai+'" style="margin-top:8px"></div></div>'});
 var accNote=o.accountDelivery||(appItems.length?"":o.delivery);
 if(accNote)h+='<br><br>🎵 <b>Account delivery:</b><br>'+esc(accNote).replace(/\n/g,"<br>");
 else if(o.items.some(function(i){return i.cat!=="app"}))h+='<br><br>🎵 Your TikTok account is being made on your Gmail. Keep checking this order code.';
@@ -195,7 +198,7 @@ else if(o.status!=="Rejected"&&(o.codeRequested==="yes"||o.status==="Confirmed")
 else if(o.status!=="Rejected")h+='<br>🎵 Payment confirm hone ke baad, jab seller code mange ga to yahan <b>Enter the Code</b> wala khana nazar aayega. Apni Gmail ready rakho aur isi order code se check karte raho.'}
 codeOut.innerHTML=h+'</div>';
 clearTimeout(window._codePoll);
-if(o.gmail&&o.stage!=="Done"&&o.status!=="Rejected")window._codePoll=setTimeout(function(){var inp=document.getElementById("gmailCodeIn");if(inp&&inp.value.trim())return;checkOrder()},20000)}
+if(((o.gmail&&o.stage!=="Done")||o.status==="Pending")&&o.status!=="Rejected")window._codePoll=setTimeout(function(){var inp=document.getElementById("gmailCodeIn");if(inp&&inp.value.trim())return;checkOrder()},20000)}
 
 function slugify(t){return String(t||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")}
 function resolveListingId(i){
