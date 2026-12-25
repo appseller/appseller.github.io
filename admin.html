@@ -8,7 +8,6 @@
 <input id="ep" placeholder="Easypaisa number"><input id="jc" placeholder="JazzCash number">
 <button onclick="saveSettings()">Save Numbers</button>
 
-<h2>💬 Problem Chat Messages</h2><div id="chatList"></div>
 <h2>🧾 Orders — Confirm Payment</h2><div id="orderList"></div>
 
 <h2>📱 APK Upload — Sirf File Choose Karo</h2>
@@ -39,10 +38,8 @@ function orders(){try{return JSON.parse(localStorage.getItem("appseller_orders")
 function storeOrders(x){localStorage.setItem("appseller_orders",JSON.stringify(x))}
 function login(){if(document.getElementById("pass").value===PASS){document.getElementById("login").style.display="none";document.getElementById("panel").style.display="block";
 try{var st=JSON.parse(localStorage.getItem("appseller_settings"))||{};ep.value=st.easypaisa||"";jc.value=st.jazzcash||""}catch(e){}
-render();renderOrders();renderChats();fetchRemote()}else alert("Wrong passcode")}
+render();renderOrders();fetchRemote()}else alert("Wrong passcode")}
 function saveSettings(){localStorage.setItem("appseller_settings",JSON.stringify({easypaisa:ep.value.trim(),jazzcash:jc.value.trim()}));alert("Numbers saved!")}
-function renderChats(){var cs;try{cs=JSON.parse(localStorage.getItem("appseller_chats"))||[]}catch(e){cs=[]}chatList.innerHTML=cs.length?cs.map(function(c,i){return '<div class="card"><b>'+esc(c.name)+'</b><br>'+esc(c.message)+'<br><small>'+esc(new Date(c.time).toLocaleString())+'</small><br><button class="rej" onclick="delChat('+i+')">Delete</button></div>'}).join(""):'<div class="card">Abhi koi chat message nahi aaya.</div>'}
-function delChat(i){var cs;try{cs=JSON.parse(localStorage.getItem("appseller_chats"))||[]}catch(e){cs=[]}cs.splice(i,1);localStorage.setItem("appseller_chats",JSON.stringify(cs));renderChats()}
 function renderOrders(){var os=orders();orderList.innerHTML=os.length?os.map(function(o,i){
 return '<div class="card"><b style="font-size:19px">'+esc(o.code)+'</b> • <span class="st">'+esc(o.status)+'</span><br>'+
 esc(o.items.map(function(x){return x.title}).join(" + "))+'<br>Amount: <b>'+esc(o.amount)+'</b> • Type: '+esc(o.type)+
