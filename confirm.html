@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AppSeller — Confirm Payments</title>
+<style>*{box-sizing:border-box;font-family:system-ui}body{background:#07130d;color:#fff;padding:18px;max-width:820px;margin:auto;background-image:radial-gradient(800px 400px at 80% -10%,#14532d88,transparent),linear-gradient(160deg,#07130d,#0b2417 55%,#07130d);min-height:100vh}h1,h2{color:#f5c542}input,textarea{width:100%;padding:13px;margin:7px 0;border-radius:12px;border:1px solid #d4af3766;background:#ffffff14;color:#fff;font-size:16px}button{background:linear-gradient(135deg,#22c55e,#15803d);color:#fff;border:0;padding:15px 22px;border-radius:12px;font-weight:900;cursor:pointer;margin:6px 4px;font-size:17px}.rej{background:linear-gradient(135deg,#ef4444,#991b1b)}.card{background:#ffffff10;border:2px solid #d4af3744;border-radius:18px;padding:16px;margin:14px 0;line-height:1.65}.shot{width:100%;max-width:440px;border-radius:14px;margin:10px 0}a{color:#f5c542}.st{font-weight:900;color:#f5c542}.badge{display:inline-block;background:#f5c542;color:#111;font-weight:900;padding:5px 12px;border-radius:999px}.del{background:#22c55e18;border:1px solid #22c55e88;border-radius:14px;padding:12px;margin:10px 0}label{font-weight:800;color:#f5c542}</style></head><body>
+<h1>✅ AppSeller — Confirm Payments</h1>
+<p>Yahan payment screenshot dekh kar <b>Confirm</b> karo. Confirm karte hi agla process shuru ho jayega: app khareeda hai to app delivery, account khareeda hai to account delivery, dono khareede hain to dono — buyer apne order code se dekh lega.</p>
+<p><a href="index.html">← Website</a> &nbsp;•&nbsp; <a href="admin.html">Admin (Apps/Price)</a></p>
+<div id="login"><input type="password" id="pass" placeholder="Passcode"><button onclick="login()">Login</button></div>
+<div id="panel" style="display:none"><h2>🧾 Payment Orders</h2><div id="orderList"></div></div>
+<script>
+var PASS="Hamza@2026";
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function orders(){try{return JSON.parse(localStorage.getItem("appseller_orders"))||[]}catch(e){return[]}}
+function storeOrders(x){localStorage.setItem("appseller_orders",JSON.stringify(x))}
+function login(){if(document.getElementById("pass").value===PASS){loginEl=document.getElementById("login");loginEl.style.display="none";document.getElementById("panel").style.display="block";render()}else alert("Wrong passcode")}
+function typeLabel(o){return o.type==="both"?"📱+🎵 Both (App + Account)":o.type==="app"?"📱 App":"🎵 Account (USA/UK TikTok)"}
+function render(){var os=orders();orderList.innerHTML=os.length?os.map(function(o,i){
+var h='<div class="card"><span class="badge">'+typeLabel(o)+'</span> <b style="font-size:20px">'+esc(o.code)+'</b> • <span class="st">'+esc(o.status)+'</span><br>'+
+esc(o.items.map(function(x){return x.title+" — "+x.price}).join(" + "))+'<br>Amount: <b style="color:#f5c542;font-size:19px">'+esc(o.amount)+'</b>'+
+'<br>Buyer: '+esc(o.name)+' • '+esc(o.phone)+'<br><small>'+esc(new Date(o.time).toLocaleString())+'</small>'+
+(o.shot?'<br><b>📸 Payment screenshot:</b><br><img class="shot" src="'+o.shot+'">':'<br>⚠️ Screenshot nahi hai');
+if(o.type==="app"||o.type==="both")h+='<div class="del"><label>📱 App delivery — download link yahan likho:</label><textarea id="appDel-'+i+'" rows="2" placeholder="App download link">'+esc(o.appDelivery||"")+'</textarea></div>';
+if(o.type==="account"||o.type==="both")h+='<div class="del"><label>🎵 Account delivery — account details / note yahan likho:</label><textarea id="accDel-'+i+'" rows="2" placeholder="Account username / details note">'+esc(o.accountDelivery||"")+'</textarea></div>';
+h+='<button onclick="setOrder('+i+',\'Confirmed\')">✅ Confirm Payment — Process Shuru Karo</button><button class="rej" onclick="setOrder('+i+',\'Rejected\')">❌ Reject</button></div>';return h}).join("")
+:'<div class="card">Abhi koi payment order nahi aaya.</div>'}
+function setOrder(i,st){var os=orders(),o=os[i];
+var appEl=document.getElementById("appDel-"+i),accEl=document.getElementById("accDel-"+i);
+o.appDelivery=appEl?appEl.value.trim():"";o.accountDelivery=accEl?accEl.value.trim():"";
+var parts=[];if(o.appDelivery)parts.push("📱 App download:\n"+o.appDelivery);if(o.accountDelivery)parts.push("🎵 Account:\n"+o.accountDelivery);
+o.delivery=parts.join("\n\n");o.status=st;storeOrders(os);render();
+alert(st==="Confirmed"?"✅ Confirm ho gaya! Buyer apne order code "+o.code+" se delivery dekh sakta hai.":"Order reject ho gaya.")}
+</script></body></html>

@@ -102,7 +102,7 @@ payOut.innerHTML='<div class="status">✅ <b>Order received!</b><br>Your order c
 function checkOrder(){var code=codeIn.value.trim().toUpperCase();var o=orders().find(function(x){return x.code===code});
 if(!o){codeOut.innerHTML='<p style="margin-top:10px;color:#fca5a5">Order not found on this device. Check the code.</p>';return}
 var h='<div class="status" style="margin:12px 0 0">Order <b>'+esc(o.code)+'</b> — '+esc(o.items.map(function(i){return i.title}).join(" + "))+'<br>Amount: '+esc(o.amount)+'<br>Status: <b style="color:#f5c542">'+esc(o.status)+'</b>';
-if(o.status==="Confirmed"&&o.delivery)h+='<br><br>🎁 <b>Your delivery:</b><br>'+esc(o.delivery).replace(/\n/g,"<br>");
+if(o.status==="Confirmed"&&o.delivery)h+='<br><br>🎁 <b>Your delivery:</b><br>'+esc(o.delivery).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" style="color:#f5c542;font-weight:800">$1</a>').replace(/\n/g,"<br>");
 if(o.status==="Pending")h+='<br>Payment is being checked. Please wait for confirmation.';
 if(o.status==="Rejected")h+='<br>Payment could not be confirmed. Please contact the seller.';
 codeOut.innerHTML=h+'</div>'}

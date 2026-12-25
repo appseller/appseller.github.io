@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AppSeller Admin — Orders & Listings</title>
 <style>*{box-sizing:border-box;font-family:system-ui}body{background:#07130d;color:#fff;padding:18px;max-width:820px;margin:auto}h1,h2{color:#f5c542}input,select,textarea{width:100%;padding:13px;margin:7px 0;border-radius:12px;border:1px solid #d4af3766;background:#ffffff14;color:#fff;font-size:16px}select option{color:#111}button{background:linear-gradient(135deg,#22c55e,#b45309);color:#fff;border:0;padding:13px 20px;border-radius:12px;font-weight:800;cursor:pointer;margin:6px 4px}.rej{background:linear-gradient(135deg,#ef4444,#991b1b)}.card{background:#ffffff10;border:1px solid #d4af3744;border-radius:16px;padding:14px;margin:12px 0;line-height:1.6}.card img.thumb{width:70px;height:70px;object-fit:cover;border-radius:12px;float:right}.shot{width:100%;max-width:420px;border-radius:14px;margin:10px 0}a{color:#f5c542}.st{font-weight:900;color:#f5c542}</style></head><body>
-<h1>AppSeller Admin</h1><p><a href="index.html">← View Website</a></p>
+<h1>AppSeller Admin</h1><p><a href="index.html">← View Website</a> &nbsp;•&nbsp; <a href="confirm.html">✅ Confirm Payments Site</a></p>
 <div id="login"><input type="password" id="pass" placeholder="Admin passcode"><button onclick="login()">Login</button></div>
 <div id="panel" style="display:none">
 
@@ -12,7 +12,11 @@
 
 <h2 id="formTitle">Add Listing (App / Account)</h2>
 <select id="cat"><option value="app">📱 App for Sale</option><option value="usa">🇺🇸 USA TikTok Account</option><option value="uk">🇬🇧 UK TikTok Account</option></select>
-<input id="title" placeholder="Title (app / account name)"><input id="price" placeholder="Price (e.g. 5000) — khali chhoro to Ask Price">
+<input id="title" placeholder="Title (app / account name)">
+<div style="background:#f5c54222;border:2px solid #f5c542;border-radius:16px;padding:14px;margin:10px 0"><label style="font-size:19px;font-weight:900;color:#f5c542">💰 Price — Qeemat (Rs)</label>
+<input id="price" type="number" min="0" inputmode="numeric" placeholder="e.g. 5000" style="font-size:24px;font-weight:900;text-align:center" oninput="pricePreview()">
+<div id="pricePrev" style="text-align:center;font-weight:800">Website par price aise nazar aayegi: Ask Price</div>
+<small>Har app/account ki apni qeemat yahan likho. Khali chhoro to "Ask Price" aayega. Yehi qeemat payment total mein judegi.</small></div>
 <textarea id="desc" rows="3" placeholder="Description"></textarea>
 <label>Image / Icon: <input type="file" id="img" accept="image/*"></label>
 <button onclick="save()">Save Listing</button><button onclick="resetForm()">Clear</button>
@@ -40,10 +44,11 @@ esc(o.items.map(function(x){return x.title}).join(" + "))+'<br>Amount: <b>'+esc(
 function setOrder(i,st){var os=orders();os[i].status=st;os[i].delivery=document.getElementById("del-"+i).value.trim();storeOrders(os);renderOrders();
 alert(st==="Confirmed"?"Order confirm ho gaya. Buyer apne code se delivery dekh sakta hai.":"Order reject ho gaya.")}
 document.getElementById("img").onchange=function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){imgData=r.result};r.readAsDataURL(f)};
-function save(){var x=items();var it={id:editId||"i"+Date.now(),cat:cat.value,title:title.value.trim(),price:price.value.trim()||"Ask Price",desc:desc.value.trim(),img:imgData||"logo.webp"};if(!it.title)return alert("Title likho");
+function pricePreview(){var v=parseFloat(price.value);pricePrev.textContent="Website par price aise nazar aayegi: "+(isNaN(v)?"Ask Price":"Rs "+v.toLocaleString())}
+function save(){var x=items();var pv=parseFloat(price.value);var it={id:editId||"i"+Date.now(),cat:cat.value,title:title.value.trim(),price:isNaN(pv)?"Ask Price":"Rs "+pv.toLocaleString(),desc:desc.value.trim(),img:imgData||"logo.webp"};if(!it.title)return alert("Title likho");
 if(editId){x=x.map(function(i){return i.id===editId?it:i})}else x.unshift(it);store(x);resetForm();render();alert("Saved! Website par nazar aayega.")}
-function resetForm(){editId=null;imgData="";title.value=price.value=desc.value="";formTitle.textContent="Add Listing (App / Account)"}
-function edit(id){var i=items().find(function(x){return x.id===id});editId=id;cat.value=i.cat;title.value=i.title;price.value=i.price;desc.value=i.desc;imgData=i.img;formTitle.textContent="Edit Listing";scrollTo(0,0)}
+function resetForm(){editId=null;imgData="";title.value=price.value=desc.value="";pricePreview();formTitle.textContent="Add Listing (App / Account)"}
+function edit(id){var i=items().find(function(x){return x.id===id});editId=id;cat.value=i.cat;title.value=i.title;price.value=String(i.price).replace(/[^0-9.]/g,"");pricePreview();desc.value=i.desc;imgData=i.img;formTitle.textContent="Edit Listing";scrollTo(0,0)}
 function del(id){if(confirm("Delete this listing?")){store(items().filter(function(i){return i.id!==id}));render()}}
 function render(){list.innerHTML=items().map(function(i){return '<div class="card"><img class="thumb" src="'+esc(i.img)+'"><b>'+esc(i.title)+'</b><br>'+esc(i.cat.toUpperCase())+' • '+esc(i.price)+'<p>'+esc(i.desc)+'</p><button onclick="edit(\''+i.id+'\')">Edit</button><button onclick="del(\''+i.id+'\')">Delete</button></div>'}).join("")}
 </script></body></html>
