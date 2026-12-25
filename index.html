@@ -21,7 +21,7 @@ header img{width:72px;height:72px;border-radius:14px;object-fit:cover}header h1{
 .pay ol{margin:14px 0 14px 20px;line-height:1.8;color:#e6f5ea}
 input{width:100%;padding:13px;margin:7px 0;border-radius:12px;border:1px solid #d4af3766;background:#ffffff14;color:#fff;font-size:16px}
 .status{background:#ffffff10;border:1px solid #d4af3744;border-radius:18px;padding:18px;max-width:640px;margin:18px auto;line-height:1.7}
-footer{text-align:center;padding:24px;color:#9fc7ab;font-size:13px}footer a{color:#f5c542}.hide{display:none}
+footer{text-align:center;padding:24px;color:#9fc7ab;font-size:13px}footer a{color:#f5c542}.hide{display:none}.tt{background:#000;text-align:center;padding:22px 10px 14px}.tt svg{width:86px;height:86px}.tt .ttl{font-size:20px;font-weight:900;letter-spacing:.5px;margin-top:6px}.tt .ttl span{color:#25f4ee}.tt .ttl b{color:#fe2c55}
 </style></head><body>
 <header><img src="logo.png" alt="AppSeller"><div><h1>App<span>Seller</span></h1><p>App Selling • Account Selling • Both</p></div></header>
 
@@ -29,7 +29,7 @@ footer{text-align:center;padding:24px;color:#9fc7ab;font-size:13px}footer a{colo
 <section class="hero"><h2>What do you want to <span>buy?</span></h2><p>Choose one option. Pay with Easypaisa / JazzCash, send the screenshot, and get your delivery after confirmation.</p></section>
 <section class="big3">
 <div class="opt" onclick="show('app')"><div class="ic">📱</div><h3>1. App Selling</h3><p>Buy a ready-made app. Pay, send payment screenshot, get the app after confirmation.</p><span class="go">See Apps →</span></div>
-<div class="opt" onclick="show('account')"><div class="ic">🎵</div><h3>2. Account Selling</h3><p>Buy a USA 🇺🇸 or UK 🇬🇧 TikTok account. Pay, send screenshot, get the account after confirmation.</p><span class="go">See Accounts →</span></div>
+<div class="opt" onclick="show('account')"><div class="tt" style="border-radius:16px"><svg viewBox="0 0 100 100" aria-label="TikTok logo"><g fill="none" stroke-linecap="round"><path d="M62 12v46a16 16 0 1 1-12-15" stroke="#25f4ee" stroke-width="11" transform="translate(-3,2)"/><path d="M62 12v46a16 16 0 1 1-12-15" stroke="#fe2c55" stroke-width="11" transform="translate(3,-2)"/><path d="M62 12v46a16 16 0 1 1-12-15" stroke="#fff" stroke-width="11"/><path d="M62 12c2 12 10 20 24 22" stroke="#fff" stroke-width="11"/></g></svg><div class="ttl"><span>Tik</span><b>Tok</b> Account</div></div><h3>2. Account Selling</h3><p>USA 🇺🇸 TikTok account <b>Rs 100</b> • UK 🇬🇧 TikTok account <b>Rs 150</b>. Pay, send screenshot + your new Gmail, get the account after confirmation.</p><span class="go">See Accounts →</span></div>
 <div class="opt" onclick="show('both')"><div class="ic">📱+🎵</div><h3>3. Both Selling</h3><p>App + TikTok account together. One total payment for both things.</p><span class="go">Buy Both →</span></div>
 </section>
 <div class="status"><h3 style="color:#f5c542">🔎 Check your order</h3><p>Enter your order code to see status and delivery.</p>
@@ -44,9 +44,11 @@ footer{text-align:center;padding:24px;color:#9fc7ab;font-size:13px}footer a{colo
 <div class="num">🔴 JazzCash: <b id="jcNum"></b></div>
 <ol><li>Send the payment on Easypaisa or JazzCash number above.</li>
 <li>Take a screenshot of the payment.</li>
-<li>Upload the screenshot below with your name and phone number.</li>
+<li>Upload the screenshot below with your name and phone number. For a TikTok account, also write your NEW Gmail.</li>
 <li>After confirmation, your app / account will be delivered. Keep your order code safe.</li></ol>
 <input id="bName" placeholder="Your name"><input id="bPhone" placeholder="Your phone / WhatsApp number">
+<div id="gmailBox" class="hide"><input id="bGmail" type="email" placeholder="Your new Gmail (for TikTok account)">
+<p style="color:#f5c542;line-height:1.6;margin:6px 0">📧 Make a NEW Gmail and write it here. When your TikTok ID/account is being created, TikTok will ask for a confirmation code — that code will come on this Gmail. Keep it ready and enter that confirmation code in "Check your order" on home page, then your TikTok account will be made on this Gmail.</p></div>
 <label>📸 Payment screenshot:<input type="file" id="bShot" accept="image/*"></label>
 <button class="buy" onclick="submitOrder()">✅ Confirm Order</button><div id="payOut"></div></div></div>
 
@@ -54,24 +56,27 @@ footer{text-align:center;padding:24px;color:#9fc7ab;font-size:13px}footer a{colo
 <script>
 var SEED=[
 {id:"s1",cat:"app",title:"Amazing Facts Quiz App",price:"Ask Price",desc:"500 questions, Hindi/Urdu voiceover, Islam questions, daily 20 new questions, realistic pictures.",img:"logo.png"},
-{id:"s2",cat:"usa",title:"USA TikTok Account",price:"Ask Price",desc:"USA TikTok account for sale. Full details after order confirmation.",img:"logo.png"},
-{id:"s3",cat:"uk",title:"UK TikTok Account",price:"Ask Price",desc:"UK TikTok account for sale. Full details after order confirmation.",img:"logo.png"}];
+{id:"s2",cat:"usa",title:"USA TikTok Account",price:"Rs 100",desc:"USA TikTok account — Rs 100 fixed. Pay, send screenshot + your new Gmail. Code will come on your Gmail.",img:"logo.png"},
+{id:"s3",cat:"uk",title:"UK TikTok Account",price:"Rs 150",desc:"UK TikTok account — Rs 150 fixed. Pay, send screenshot + your new Gmail. Code will come on your Gmail.",img:"logo.png"}];
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-function items(){try{var x=JSON.parse(localStorage.getItem("appseller_items"));return x&&x.length?x:SEED}catch(e){return SEED}}
+function items(){var x;try{x=JSON.parse(localStorage.getItem("appseller_items"))}catch(e){} var l=(x&&x.length)?x:SEED;
+return l.map(function(i){if(i.cat==="usa")i.price="Rs 100";if(i.cat==="uk")i.price="Rs 150";return i})}
 function settings(){try{return JSON.parse(localStorage.getItem("appseller_settings"))||{}}catch(e){return{}}}
 function orders(){try{return JSON.parse(localStorage.getItem("appseller_orders"))||[]}catch(e){return[]}}
 function num(p){var n=parseFloat(String(p).replace(/[^0-9.]/g,""));return isNaN(n)?null:n}
 var mode="app",selApp=null,selAcc=null,order=null,shotData="";
 function home(){homeEl();function homeEl(){document.getElementById("home").classList.remove("hide");document.getElementById("listView").classList.add("hide");document.getElementById("payView").classList.add("hide")}scrollTo(0,0)}
-function card(i,btn){return '<article class="card" id="c-'+i.id+'"><img src="'+esc(i.img)+'"><div class="b"><span class="badge">'+(i.cat==="app"?"APP FOR SALE":i.cat==="usa"?"USA TIKTOK":"UK TIKTOK")+'</span><h3>'+esc(i.title)+'</h3><p>'+esc(i.desc)+'</p><div class="price">'+esc(i.price)+'</div>'+btn+'</div></article>'}
+function card(i,btn){var top=i.cat==="app"?'<img src="'+esc(i.img)+'">':'<div class="tt"><svg viewBox="0 0 100 100" aria-label="TikTok logo"><g fill="none" stroke-linecap="round"><path d="M62 12v46a16 16 0 1 1-12-15" stroke="#25f4ee" stroke-width="11" transform="translate(-3,2)"/><path d="M62 12v46a16 16 0 1 1-12-15" stroke="#fe2c55" stroke-width="11" transform="translate(3,-2)"/><path d="M62 12v46a16 16 0 1 1-12-15" stroke="#fff" stroke-width="11"/><path d="M62 12c2 12 10 20 24 22" stroke="#fff" stroke-width="11"/></g></svg><div class="ttl"><span>Tik</span><b>Tok</b> Account</div><div>'+(i.cat==="usa"?"🇺🇸 USA":"🇬🇧 UK")+'</div></div>';return '<article class="card" id="c-'+i.id+'">'+top+'<div class="b"><span class="badge">'+(i.cat==="app"?"APP FOR SALE":i.cat==="usa"?"USA TIKTOK ACCOUNT":"UK TIKTOK ACCOUNT")+'</span><h3>'+esc(i.title)+'</h3><p>'+esc(i.desc)+'</p><div class="price">'+esc(i.price)+'</div>'+btn+'</div></article>'}
 function show(m){mode=m;selApp=selAcc=null;document.getElementById("home").classList.add("hide");document.getElementById("payView").classList.add("hide");document.getElementById("listView").classList.remove("hide");
 var g=document.getElementById("grid"),bb=document.getElementById("bothBox");bb.innerHTML="";
 if(m==="app"){listTitle.textContent="📱 App Selling";var l=items().filter(function(i){return i.cat==="app"});
 g.innerHTML=l.length?l.map(function(i){return card(i,'<button class="buy" onclick="pay([\''+i.id+'\'])">🛒 Buy This App</button>')}).join(""):'<div class="empty">No apps yet.</div>'}
-else if(m==="account"){listTitle.textContent="🎵 Account Selling — USA / UK TikTok";var l=items().filter(function(i){return i.cat!=="app"});
+else if(m==="account"){listTitle.textContent="🎵 Account Selling — USA / UK TikTok";
+bb.innerHTML='<div class="status"><b>How it works:</b><br>1) USA account <b>Rs 100</b> • UK account <b>Rs 150</b> (fixed price).<br>2) Pay on Easypaisa / JazzCash and upload the payment screenshot.<br>3) Make a <b>NEW Gmail</b> and write it in the order form.<br>4) After payment confirmation, when your TikTok ID is being created, TikTok will ask for a confirmation code on your Gmail — enter that confirmation code in "Check your order".<br>5) Your TikTok account will be made on your Gmail and delivered.</div>';
+var l=items().filter(function(i){return i.cat!=="app"});
 g.innerHTML=l.length?l.map(function(i){return card(i,'<button class="buy" onclick="pay([\''+i.id+'\'])">🛒 Buy This Account</button>')}).join(""):'<div class="empty">No accounts yet.</div>'}
 else{listTitle.textContent="📱+🎵 Both Selling — App + Account";
-bb.innerHTML='<div class="status"><b>Step 1:</b> select one app &nbsp; <b>Step 2:</b> select one account &nbsp; <b>Step 3:</b> pay total together.<div id="bothTotal" style="margin-top:10px"></div></div>';
+bb.innerHTML='<div class="status"><b>Step 1:</b> select one app &nbsp; <b>Step 2:</b> select one account &nbsp; <b>Step 3:</b> pay total together. Account prices fixed: USA Rs 100, UK Rs 150. For the account, write your NEW Gmail in the payment form; a code will come on that Gmail.<div id="bothTotal" style="margin-top:10px"></div></div>';
 var apps=items().filter(function(i){return i.cat==="app"}),accs=items().filter(function(i){return i.cat!=="app"});
 g.innerHTML=apps.map(function(i){return card(i,'<button class="buy" onclick="pick(\'app\',\''+i.id+'\')">Select App</button>')}).join("")+accs.map(function(i){return card(i,'<button class="buy" onclick="pick(\'acc\',\''+i.id+'\')">Select Account</button>')}).join("");
 bothUpdate()}
@@ -88,25 +93,35 @@ var ns=sel.map(function(i){return num(i.price)});var total=ns.every(function(n){
 order={items:sel.map(function(i){return{title:i.title,cat:i.cat,price:i.price}}),amount:total,type:sel.length>1?"both":(sel[0].cat==="app"?"app":"account")};
 var st=settings();epNum.textContent=st.easypaisa||"Number will be added";jcNum.textContent=st.jazzcash||"Number will be added";
 payItem.innerHTML=sel.map(function(i){return '<p>• <b>'+esc(i.title)+'</b> — '+esc(i.price)+'</p>'}).join("");payAmt.textContent="Total: "+total;
-payOut.innerHTML="";shotData="";bShot.value="";
+payOut.innerHTML="";shotData="";bShot.value="";bGmail.value="";
+document.getElementById("gmailBox").classList.toggle("hide",!sel.some(function(i){return i.cat!=="app"}));
 document.getElementById("listView").classList.add("hide");document.getElementById("home").classList.add("hide");document.getElementById("payView").classList.remove("hide");scrollTo(0,0)}
 document.getElementById("bShot").onchange=function(e){var f=e.target.files[0];if(!f)return;var img=new Image(),r=new FileReader();
 r.onload=function(){img.onload=function(){var c=document.createElement("canvas"),s=Math.min(1,900/img.width);c.width=img.width*s;c.height=img.height*s;
 c.getContext("2d").drawImage(img,0,0,c.width,c.height);shotData=c.toDataURL("image/jpeg",0.75)};img.src=r.result};r.readAsDataURL(f)};
 function submitOrder(){if(!bName.value.trim()||!bPhone.value.trim())return alert("Name aur phone number likho");
+var needGmail=order.items.some(function(i){return i.cat!=="app"});
+if(needGmail&&!/^[^@\s]+@gmail\.com$/i.test(bGmail.value.trim()))return alert("Apni NEW Gmail sahi likho (example@gmail.com)");
 if(!shotData)return alert("Payment screenshot upload karo");
 var code="AS-"+Math.floor(1000+Math.random()*9000);
-var o={code:code,type:order.type,items:order.items,amount:order.amount,name:bName.value.trim(),phone:bPhone.value.trim(),shot:shotData,status:"Pending",delivery:"",time:new Date().toISOString()};
+var o={code:code,type:order.type,items:order.items,amount:order.amount,name:bName.value.trim(),phone:bPhone.value.trim(),gmail:needGmail?bGmail.value.trim():"",gmailCode:"",shot:shotData,status:"Pending",delivery:"",time:new Date().toISOString()};
 var all=orders();all.unshift(o);try{localStorage.setItem("appseller_orders",JSON.stringify(all))}catch(e){return alert("Screenshot bohat bara hai, chota screenshot bhejo")}
-payOut.innerHTML='<div class="status">✅ <b>Order received!</b><br>Your order code: <b style="color:#f5c542;font-size:22px">'+code+'</b><br>Keep this code safe. After payment confirmation, check status on home page with this code.</div>'}
+payOut.innerHTML='<div class="status">✅ <b>Order received!</b><br>Your order code: <b style="color:#f5c542;font-size:22px">'+code+'</b><br>Keep this code safe. After payment confirmation, check status on home page with this code.'+(needGmail?' A code will come on your Gmail — enter it there.':'')+'</div>'}
 function checkOrder(){var code=codeIn.value.trim().toUpperCase();var o=orders().find(function(x){return x.code===code});
 if(!o){codeOut.innerHTML='<p style="margin-top:10px;color:#fca5a5">Order not found on this device. Check the code.</p>';return}
 var h='<div class="status" style="margin:12px 0 0">Order <b>'+esc(o.code)+'</b> — '+esc(o.items.map(function(i){return i.title}).join(" + "))+'<br>Amount: '+esc(o.amount)+'<br>Status: <b style="color:#f5c542">'+esc(o.status)+'</b>';
 if(o.status==="Confirmed"&&o.delivery)h+='<br><br>🎁 <b>Your delivery:</b><br>'+esc(o.delivery).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" style="color:#f5c542;font-weight:800">$1</a>').replace(/\n/g,"<br>");
 if(o.status==="Pending")h+='<br>Payment is being checked. Please wait for confirmation.';
 if(o.status==="Rejected")h+='<br>Payment could not be confirmed. Please contact the seller.';
+if(o.gmail){h+='<br>📧 Your Gmail: <b>'+esc(o.gmail)+'</b>';
+if(o.gmailCode)h+='<br>✅ Code received: <b>'+esc(o.gmailCode)+'</b> — your account is being made.';
+else if(o.status!=="Rejected")h+='<br><b>Enter the confirmation code TikTok sent to your Gmail (asked when your ID/account is created):</b><input id="gmailCodeIn" placeholder="TikTok confirmation code from Gmail"><button class="buy" onclick="saveGmailCode(\''+o.code+'\')">✅ Send Code</button>'}
 codeOut.innerHTML=h+'</div>'}
 
+function saveGmailCode(code){var v=document.getElementById("gmailCodeIn").value.trim();if(!v)return alert("Code likho");
+var all=orders(),o=all.find(function(x){return x.code===code});if(!o)return;o.gmailCode=v;
+try{localStorage.setItem("appseller_orders",JSON.stringify(all))}catch(e){}
+codeOut.innerHTML='<div class="status" style="margin:12px 0 0">✅ Code mil gaya! Your TikTok account will be made on <b>'+esc(o.gmail)+'</b>. Check status again with your order code.</div>'}
 async function fetchRemote(){try{var FS="https://firestore.googleapis.com/v1/projects/applo-hamza786/databases/(default)/documents";
 var r=await fetch(FS+"/apps?pageSize=100");var j=await r.json();
 var remote=(j.documents||[]).filter(function(d){return d.name.indexOf("/apps/appseller-")>-1}).map(function(d){var f=d.fields||{};var g=function(k){return f[k]&&f[k].stringValue||""};

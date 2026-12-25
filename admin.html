@@ -30,7 +30,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" integrity="sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG" crossorigin="anonymous" referrerpolicy="no-referrer"></script><script src="apk-info.js"></script>
 <script>
 var PASS="Hamza@2026",editId=null,imgData="",apkInfo=null,apkBlob=null;var FS="https://firestore.googleapis.com/v1/projects/applo-hamza786/databases/(default)/documents";
-var SEED=[{id:"s1",cat:"app",title:"Amazing Facts Quiz App",price:"Ask Price",desc:"500 questions, Hindi/Urdu voiceover, Islam questions, daily 20 new questions, realistic pictures.",img:"logo.png"},{id:"s2",cat:"usa",title:"USA TikTok Account",price:"Ask Price",desc:"USA TikTok account for sale. Full details after order confirmation.",img:"logo.png"},{id:"s3",cat:"uk",title:"UK TikTok Account",price:"Ask Price",desc:"UK TikTok account for sale. Full details after order confirmation.",img:"logo.png"}];
+var SEED=[{id:"s1",cat:"app",title:"Amazing Facts Quiz App",price:"Ask Price",desc:"500 questions, Hindi/Urdu voiceover, Islam questions, daily 20 new questions, realistic pictures.",img:"logo.png"},{id:"s2",cat:"usa",title:"USA TikTok Account",price:"Rs 100",desc:"USA TikTok account — Rs 100 fixed.",img:"logo.png"},{id:"s3",cat:"uk",title:"UK TikTok Account",price:"Rs 150",desc:"UK TikTok account — Rs 150 fixed.",img:"logo.png"}];
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function items(){try{var x=JSON.parse(localStorage.getItem("appseller_items"));return x&&x.length?x:SEED.slice()}catch(e){return SEED.slice()}}
 function store(x){localStorage.setItem("appseller_items",JSON.stringify(x))}
