@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="logo.png"><title>AppSeller Confirm — Private Payment Confirmation</title><meta name="robots" content="noindex,nofollow">
-<style>*{box-sizing:border-box;font-family:system-ui}body{background:#07130d;color:#fff;padding:18px;max-width:820px;margin:auto;background-image:radial-gradient(800px 400px at 80% -10%,#14532d88,transparent),linear-gradient(160deg,#07130d,#0b2417 55%,#07130d);min-height:100vh}h1,h2{color:#f5c542}input,textarea{width:100%;padding:13px;margin:7px 0;border-radius:12px;border:1px solid #d4af3766;background:#ffffff14;color:#fff;font-size:16px}button{background:linear-gradient(135deg,#22c55e,#15803d);color:#fff;border:0;padding:15px 22px;border-radius:12px;font-weight:900;cursor:pointer;margin:6px 4px;font-size:17px}.rej{background:linear-gradient(135deg,#ef4444,#991b1b)}.card{background:#ffffff10;border:2px solid #d4af3744;border-radius:18px;padding:16px;margin:14px 0;line-height:1.65}.shot{width:100%;max-width:440px;border-radius:14px;margin:10px 0}a{color:#f5c542}.st{font-weight:900;color:#f5c542}.badge{display:inline-block;background:#f5c542;color:#111;font-weight:900;padding:5px 12px;border-radius:999px}.alert{background:#7f1d1d;border:3px solid #ef4444;border-radius:16px;padding:16px;margin:12px 0;font-size:18px;line-height:1.6}.note{background:#14532d;border:2px solid #22c55e;border-radius:16px;padding:14px;margin:12px 0;line-height:1.6}.del{background:#22c55e18;border:1px solid #22c55e88;border-radius:14px;padding:12px;margin:10px 0}label{font-weight:800;color:#f5c542}</style></head><body>
+<style>*{box-sizing:border-box;font-family:system-ui}body{background:#07130d;color:#fff;padding:18px;max-width:820px;margin:auto;background-image:radial-gradient(800px 400px at 80% -10%,#14532d88,transparent),linear-gradient(160deg,#07130d,#0b2417 55%,#07130d);min-height:100vh}h1,h2{color:#f5c542}input,textarea{width:100%;padding:13px;margin:7px 0;border-radius:12px;border:1px solid #d4af3766;background:#ffffff14;color:#fff;font-size:16px}button{background:linear-gradient(135deg,#22c55e,#15803d);color:#fff;border:0;padding:15px 22px;border-radius:12px;font-weight:900;cursor:pointer;margin:6px 4px;font-size:17px}.rej{background:linear-gradient(135deg,#ef4444,#991b1b)}.card{background:#ffffff10;border:2px solid #d4af3744;border-radius:18px;padding:16px;margin:14px 0;line-height:1.65}.shot{width:100%;max-width:440px;border-radius:14px;margin:10px 0}a{color:#f5c542}.st{font-weight:900;color:#f5c542}.badge{display:inline-block;background:#f5c542;color:#111;font-weight:900;padding:5px 12px;border-radius:999px}.alert{background:#7f1d1d;border:3px solid #ef4444;border-radius:16px;padding:16px;margin:12px 0;font-size:18px;line-height:1.6}.note{background:#14532d;border:2px solid #22c55e;border-radius:16px;padding:14px;margin:12px 0;line-height:1.6}.del{background:#22c55e18;border:1px solid #22c55e88;border-radius:14px;padding:12px;margin:10px 0}label{font-weight:800;color:#f5c542}.ask{background:linear-gradient(135deg,#f59e0b,#b45309);font-size:19px;width:100%}.copy{background:#ffffff22;border:1px solid #f5c542;color:#f5c542;padding:7px 14px;font-size:14px}.bigcode{font-size:34px;letter-spacing:3px;color:#f5c542;font-weight:900;word-break:break-all}</style></head><body>
 <div style="text-align:center"><img src="logo.png" alt="AppSeller" style="width:110px;height:110px;border-radius:24px;object-fit:cover;border:2px solid #f5c542"></div><div class="badge">🔒 PRIVATE — SIRF HAMZA KE LIYE</div><h1>✅ AppSeller Confirm</h1><p><b>Alag Confirm Site</b> — payment confirm karne ke liye</p>
 <p>Yahan payment screenshot dekh kar <b>Confirm</b> karo. Confirm karte hi buyer ko uske order code par <b>app ka APK download khud mil jayega</b> — koi download link likhne ki zaroorat nahi. Account ho to uski delivery note neeche likh sakte ho.</p>
 
@@ -29,7 +29,7 @@ if(!r.ok)throw new Error(r.status);var rows=await r.json();
 var list=[];
 for(var i=0;i<rows.length;i++){var d=rows[i].document;if(!d)continue;var f=fsFields(d);
 if(String(f.package).indexOf("TEST")>-1)continue;
-var o={code:f.package,type:f.type,items:JSON.parse(f.itemsJson||"[]"),amount:f.amount,name:f.buyerName,phone:f.phone,gmail:f.gmail,gmailCode:f.gmailCode,status:f.status,delivery:f.delivery,appDelivery:f.appDelivery,accountDelivery:f.accountDelivery,time:f.createdAt,versionCount:f.versionCount,shot:""};
+var o={code:f.package,type:f.type,items:JSON.parse(f.itemsJson||"[]"),amount:f.amount,name:f.buyerName,phone:f.phone,gmail:f.gmail,gmailCode:f.gmailCode,codeRequested:f.codeRequested||"",codeRequestedAt:f.codeRequestedAt||"",stage:f.stage||"",status:f.status,delivery:f.delivery,appDelivery:f.appDelivery,accountDelivery:f.accountDelivery,time:f.createdAt,versionCount:f.versionCount,shot:""};
 try{var ch=await fsGet("/apps/appseller-order-"+o.code+"/chunks/shot0");o.shot=ch.data||""}catch(e){}
 list.push(o)}
 list.sort(function(a,b){return String(b.time).localeCompare(String(a.time))});
@@ -49,19 +49,47 @@ render()}
 function render(){var os=orders();orderList.innerHTML=os.length?os.map(function(o,i){
 var h='<div class="card"><span class="badge">'+typeLabel(o)+'</span> <b style="font-size:20px">'+esc(o.code)+'</b> • <span class="st">'+esc(o.status)+'</span><br>'+
 esc(o.items.map(function(x){return x.title+" — "+x.price}).join(" + "))+'<br>Amount: <b style="color:#f5c542;font-size:19px">'+esc(o.amount)+'</b>'+
-'<br>Buyer: '+esc(o.name)+' • '+esc(o.phone)+(o.gmail?'<br>📧 Buyer Gmail: <b style="color:#f5c542;font-size:18px">'+esc(o.gmail)+'</b>':'')+(o.gmailCode?'<br>🔑 Gmail code: <b style="color:#f5c542;font-size:20px">'+esc(o.gmailCode)+'</b>':'<br>🔑 Gmail code: abhi nahi aaya')+'<br><small>'+esc(new Date(o.time).toLocaleString())+'</small>'+
+'<br>Buyer: '+esc(o.name)+' • '+esc(o.phone)+(o.gmail?'<br>📧 Buyer Gmail: <b style="color:#f5c542;font-size:18px">'+esc(o.gmail)+'</b> <button class="copy" onclick="copyTxt(\''+esc(o.gmail)+'\',this)">📋 Copy Gmail</button>':'')+(o.gmailCode?'<br>🔑 <b>Code aa gaya:</b><br><span class="bigcode">'+esc(o.gmailCode)+'</span> <button class="copy" onclick="copyTxt(\''+esc(o.gmailCode)+'\',this)">📋 Copy Code</button>':'<br>🔑 Gmail code: abhi nahi aaya'+(o.codeRequested==="yes"?' <b style="color:#f5c542">(code manga gaya hai — buyer ke bhejne ka intezaar)</b>':''))+'<br><small>'+esc(new Date(o.time).toLocaleString())+'</small>'+
 (o.shot?'<br><b>📸 Payment screenshot:</b><br><img class="shot" src="'+o.shot+'">':'<br>⚠️ Screenshot nahi hai');
 var cats=o.items.map(function(x){return x.cat});
-if(cats.indexOf("usa")>-1)h+='<div class="note">🇺🇸 <b>USA account:</b> Muse will create the USA TikTok account himself on buyer Gmail <b>'+esc(o.gmail||"")+'</b>. Code buyer ke Gmail par aayega — buyer order status mein code likhega, woh code yahan upar nazar aayega.</div>';
-if(cats.indexOf("uk")>-1)h+='<div class="alert">🇬🇧 <b>HAMZA KO BATAO: UK ACCOUNT HAI!</b><br>Gmail + code Hamza ko do.<br>Buyer Gmail: <b>'+esc(o.gmail||"")+'</b><br>Code: <b>'+esc(o.gmailCode||"abhi nahi aaya")+'</b></div>';
+if(cats.indexOf("usa")>-1){h+='<div class="note">🇺🇸 <b>USA account:</b> Muse will create the USA TikTok account himself on buyer Gmail <b>'+esc(o.gmail||"")+'</b>.<br>1) Pehle <b>Confirm</b> dabao — account banana shuru.<br>2) Jab TikTok code mange, neeche <b>Code Mango</b> dabao — buyer ko uske order status mein <b>Enter the Code</b> wala khana nazar aayega, woh Gmail par aaya code wahan likh kar bhejega, code yahan upar bara nazar aayega.</div>';
+if(o.status!=="Rejected"&&!o.gmailCode)h+='<button class="ask" id="askBtn-'+i+'" onclick="askCode('+i+')">'+(o.codeRequested==="yes"?'📩 Code Manga Gaya Hai — Dobara Mango / Ask Code Again':'📩 Code Mango / Ask Code')+'</button><div id="askMsg-'+i+'" style="font-weight:800;margin:4px 0"></div>'}
+if(cats.indexOf("uk")>-1){h+='<div class="alert">🇬🇧 <b>HAMZA KO BATAO: UK ACCOUNT HAI!</b><br>Gmail + code Hamza ko do — UK account Hamza khud confirm karega.<br>Buyer Gmail: <b>'+esc(o.gmail||"")+'</b>'+(o.gmail?' <button class="copy" onclick="copyTxt(\''+esc(o.gmail)+'\',this)">📋 Copy Gmail</button>':'')+'<br>Code: '+(o.gmailCode?'<span class="bigcode">'+esc(o.gmailCode)+'</span> <button class="copy" onclick="copyTxt(\''+esc(o.gmailCode)+'\',this)">📋 Copy Code</button>':'<b>abhi nahi aaya</b>'+(o.codeRequested==="yes"?' (code manga gaya hai)':''))+'</div>';
+if(o.status!=="Rejected"&&!o.gmailCode)h+='<button class="ask" id="askBtn-'+i+'" onclick="askCode('+i+')">'+(o.codeRequested==="yes"?'📩 Code Manga Gaya Hai — Dobara Mango / Ask Code Again':'📩 Code Mango / Ask Code')+'</button><div id="askMsg-'+i+'" style="font-weight:800;margin:4px 0"></div>'}
 o.items.filter(function(x){return x.cat==="app"}).forEach(function(x){var lid=resolveListingId(x);
 h+='<div class="del">📱 <b>'+esc(x.title)+'</b> — Confirm dabate hi buyer ko APK download <b>khud</b> mil jayega. Link likhne ki zaroorat nahi.';
 if(listingState[lid]==="incomplete")h+='<br><span style="color:#fca5a5;font-weight:900">⚠️ Ye app cloud par complete upload NAHI hai — pehle Admin/App se upload complete karo, warna buyer ko download nahi milega.</span>';
 else if(listingState[lid]==="ok")h+='<br><span style="color:#86efac">✅ App cloud par ready hai.</span>';
 h+='</div>'});
 if(o.type==="account"||o.type==="both")h+='<div class="del"><label>🎵 Account delivery note (optional) — account details yahan likho:</label><textarea id="accDel-'+i+'" rows="2" placeholder="Khali chhoro to buyer ko note jayega: account Gmail par ban raha hai">'+esc(o.accountDelivery||"")+'</textarea></div>';
+if(o.type==="account"||o.type==="both")h+='<div class="del"><b>Stage: '+(o.stage==="Done"?'🎉 TikTok Done ✅':o.stage==="BanRaha"?'🎵 Account Ban Raha Hai':o.gmailCode?'✅ Code Mil Gaya':o.codeRequested==="yes"?'🔑 Code Manga Gaya Hai':o.status)+'</b><br><button class="ask" onclick="setStage('+i+',\'BanRaha\')">🎵 Account Ban Raha Hai</button><button class="ask" style="background:#22c55e" onclick="setStage('+i+',\'Done\')">🎉 TikTok Done ✅</button><div id="stMsg-'+i+'" style="font-weight:800"></div><small>Done se pehle upar account details likh do — buyer ko TikTok Done ke sath nazar aayengi.</small></div>';
 h+='<button id="cfBtn-'+i+'" onclick="setOrder('+i+',\'Confirmed\')">✅ Confirm Payment — Buyer Ko Delivery Do</button><button class="rej" id="rjBtn-'+i+'" onclick="setOrder('+i+',\'Rejected\')">❌ Reject</button><div id="cfMsg-'+i+'" style="margin-top:8px;font-weight:800"></div></div>';return h}).join("")
 :'<div class="card">Abhi koi payment order nahi aaya.</div>'}
+function copyTxt(t,btn){function done(){if(btn){var o=btn.textContent;btn.textContent="✅ Copy ho gaya";setTimeout(function(){btn.textContent=o},1600)}}
+if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,function(){fallback()});else fallback();
+function fallback(){var ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()}}
+async function askCode(i){var os=orders(),o=os[i];
+var btn=document.getElementById("askBtn-"+i),msg=document.getElementById("askMsg-"+i);
+if(btn)btn.disabled=true;if(msg)msg.textContent="⏳ Buyer ko code ka message bhej raha hoon...";
+var ok=false,lastErr="";
+for(var t=0;t<3&&!ok;t++){try{
+var f=await fsGet("/apps/appseller-order-"+o.code);
+await fsPatch("/apps/appseller-order-"+o.code,{codeRequested:sf("yes"),codeRequestedAt:sf(new Date().toISOString()),versionCount:intf((f.versionCount||1)+1),updatedAt:sf(new Date().toISOString())},["codeRequested","codeRequestedAt","versionCount","updatedAt"]);
+var v=await fsGet("/apps/appseller-order-"+o.code);
+ok=(v.codeRequested==="yes");if(!ok)lastErr="verify";
+}catch(e){lastErr=e.message;await new Promise(function(r){setTimeout(r,700*(t+1))})}}
+if(!ok){if(btn)btn.disabled=false;
+if(msg)msg.innerHTML='<span style="color:#fca5a5">⚠️ Code ka message NAHI gaya ('+esc(lastErr)+'). Internet check karke dobara dabao.</span>';
+alert("⚠️ Code ka message nahi gaya. Dobara try karo.");return}
+o.codeRequested="yes";o.codeRequestedAt=new Date().toISOString();storeOrders(os);render();
+alert("📩 Ho gaya! Buyer ko uske order code "+o.code+" par \"Enter the Code\" wala khana nazar aayega. Woh code bhejega to yahan Refresh dabane par bara nazar aayega.")}
+async function setStage(i,stage){var os=orders(),o=os[i];var accEl=document.getElementById("accDel-"+i);var accNote=accEl?accEl.value.trim():(o.accountDelivery||"");var msg=document.getElementById("stMsg-"+i);if(msg)msg.textContent="⏳ Save ho raha hai...";var ok=false,lastErr="";
+for(var t=0;t<3&&!ok;t++){try{var f=await fsGet("/apps/appseller-order-"+o.code);
+await fsPatch("/apps/appseller-order-"+o.code,{stage:sf(stage),status:sf("Confirmed"),accountDelivery:sf(accNote||o.accountDelivery||""),versionCount:intf((f.versionCount||1)+1),updatedAt:sf(new Date().toISOString())},["stage","status","accountDelivery","versionCount","updatedAt"]);
+var v=await fsGet("/apps/appseller-order-"+o.code);ok=(v.stage===stage);if(!ok)lastErr="verify"}catch(e){lastErr=e.message;await new Promise(function(r){setTimeout(r,700*(t+1))})}}
+if(!ok){if(msg)msg.innerHTML='<span style="color:#fca5a5">⚠️ Save NAHI hua ('+esc(lastErr)+'). Dobara dabao.</span>';return}
+o.stage=stage;o.status="Confirmed";if(accNote)o.accountDelivery=accNote;storeOrders(os);render();
+alert(stage==="Done"?"🎉 TikTok Done ✅ buyer ko nazar aa gaya!":"🎵 Account Ban Raha Hai buyer ko nazar aa gaya!")}
 async function setOrder(i,st){var os=orders(),o=os[i];
 var accEl=document.getElementById("accDel-"+i);
 var accNote=accEl?accEl.value.trim():(o.accountDelivery||"");
@@ -74,14 +102,17 @@ if(msg)msg.textContent="⏳ Save ho raha hai...";
 var ok=false,lastErr="";
 for(var t=0;t<3&&!ok;t++){try{
 var f=await fsGet("/apps/appseller-order-"+o.code);
-await fsPatch("/apps/appseller-order-"+o.code,{status:sf(st),delivery:sf(delivery),appDelivery:sf(""),accountDelivery:sf(accNote),versionCount:intf((f.versionCount||1)+1),updatedAt:sf(new Date().toISOString())},["status","delivery","appDelivery","accountDelivery","versionCount","updatedAt"]);
+var fields={status:sf(st),delivery:sf(delivery),appDelivery:sf(""),accountDelivery:sf(accNote),versionCount:intf((f.versionCount||1)+1),updatedAt:sf(new Date().toISOString())};
+var mask=["status","delivery","appDelivery","accountDelivery","versionCount","updatedAt"];
+if(st==="Confirmed"&&hasAccount&&!o.gmailCode){fields.codeRequested=sf("yes");fields.codeRequestedAt=sf(new Date().toISOString());mask.push("codeRequested","codeRequestedAt")}
+await fsPatch("/apps/appseller-order-"+o.code,fields,mask);
 var v=await fsGet("/apps/appseller-order-"+o.code);
 ok=(v.status===st);if(!ok)lastErr="verify";
 }catch(e){lastErr=e.message;await new Promise(function(r){setTimeout(r,700*(t+1))})}}
 if(!ok){if(cf)cf.disabled=false;if(rj)rj.disabled=false;
 if(msg)msg.innerHTML='<span style="color:#fca5a5">⚠️ Confirm save NAHI hua ('+esc(lastErr)+'). Internet check karke dobara Confirm dabao.</span>';
 alert("⚠️ Confirm save nahi hua. Dobara try karo.");return}
-o.status=st;o.delivery=delivery;o.accountDelivery=accNote;o.appDelivery="";
+o.status=st;o.delivery=delivery;o.accountDelivery=accNote;o.appDelivery="";if(st==="Confirmed"&&hasAccount&&!o.gmailCode)o.codeRequested="yes";
 storeOrders(os);render();
 alert(st==="Confirmed"?"✅ Confirm ho gaya! Buyer apne order code "+o.code+" se app download kar sakta hai.":"Order reject ho gaya.")}
 </script></body></html>
