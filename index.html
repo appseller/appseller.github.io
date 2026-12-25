@@ -50,7 +50,7 @@ footer{text-align:center;padding:24px;color:#9fc7ab;font-size:13px}footer a{colo
 <label>📸 Payment screenshot:<input type="file" id="bShot" accept="image/*"></label>
 <button class="buy" onclick="submitOrder()">✅ Confirm Order</button><div id="payOut"></div></div></div>
 
-<footer>AppSeller • Safe deal, direct contact • <a href="admin.html">Admin</a></footer>
+<footer>AppSeller • Safe deal, direct contact • <a href="appseller-mobile.apk" download>📲 AppSeller App</a> • <a href="admin.html">Admin</a></footer>
 <script>
 var SEED=[
 {id:"s1",cat:"app",title:"Amazing Facts Quiz App",price:"Ask Price",desc:"500 questions, Hindi/Urdu voiceover, Islam questions, daily 20 new questions, realistic pictures.",img:"logo.png"},
@@ -106,4 +106,12 @@ if(o.status==="Confirmed"&&o.delivery)h+='<br><br>🎁 <b>Your delivery:</b><br>
 if(o.status==="Pending")h+='<br>Payment is being checked. Please wait for confirmation.';
 if(o.status==="Rejected")h+='<br>Payment could not be confirmed. Please contact the seller.';
 codeOut.innerHTML=h+'</div>'}
+
+async function fetchRemote(){try{var FS="https://firestore.googleapis.com/v1/projects/applo-hamza786/databases/(default)/documents";
+var r=await fetch(FS+"/apps?pageSize=100");var j=await r.json();
+var remote=(j.documents||[]).filter(function(d){return d.name.indexOf("/apps/appseller-")>-1}).map(function(d){var f=d.fields||{};var g=function(k){return f[k]&&f[k].stringValue||""};
+return{id:d.name.split("/").pop(),cat:"app",title:g("name"),price:g("price")||"Ask Price",desc:g("description")||("Version "+g("version")),img:g("iconData")||"logo.png",version:g("version"),package:g("package")}});
+if(remote.length){var local=items().filter(function(i){return !remote.some(function(x){return x.id===i.id||(x.package&&x.package===i.package)})});
+localStorage.setItem("appseller_items",JSON.stringify(remote.concat(local)));}}catch(e){}}
+fetchRemote();
 </script></body></html>

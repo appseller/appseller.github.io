@@ -10,6 +10,12 @@
 
 <h2>🧾 Orders — Confirm Payment</h2><div id="orderList"></div>
 
+<h2>📱 APK Upload — Sirf File Choose Karo</h2>
+<div style="background:#22c55e18;border:2px dashed #22c55e;border-radius:16px;padding:16px;text-align:center">
+<p style="margin:4px">APK file choose karo — <b>app ka naam, asli logo, version, package sab automatic</b> aa jayega. Phir sirf qeemat likh kar Save karo.</p>
+<label style="display:inline-block;background:linear-gradient(135deg,#22c55e,#15803d);padding:16px 26px;border-radius:14px;font-weight:900;font-size:18px;cursor:pointer">📂 Choose APK File<input type="file" id="apkFile" accept=".apk,application/vnd.android.package-archive" style="display:none"></label>
+<div id="apkPrev" style="margin-top:12px"></div></div>
+<p style="text-align:center">📲 Mobile se upload: <a href="appseller-mobile.apk" download><b>AppSeller Mobile App download karo</b></a> — phone ki apps list se tap karke seedha yahan upload hogi.</p>
 <h2 id="formTitle">Add Listing (App / Account)</h2>
 <select id="cat"><option value="app">📱 App for Sale</option><option value="usa">🇺🇸 USA TikTok Account</option><option value="uk">🇬🇧 UK TikTok Account</option></select>
 <input id="title" placeholder="Title (app / account name)">
@@ -21,8 +27,9 @@
 <label>Image / Icon: <input type="file" id="img" accept="image/*"></label>
 <button onclick="save()">Save Listing</button><button onclick="resetForm()">Clear</button>
 <h2>All Listings</h2><div id="list"></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" integrity="sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG" crossorigin="anonymous" referrerpolicy="no-referrer"></script><script src="apk-info.js"></script>
 <script>
-var PASS="Hamza@2026",editId=null,imgData="";
+var PASS="Hamza@2026",editId=null,imgData="",apkInfo=null,apkBlob=null;var FS="https://firestore.googleapis.com/v1/projects/applo-hamza786/databases/(default)/documents";
 var SEED=[{id:"s1",cat:"app",title:"Amazing Facts Quiz App",price:"Ask Price",desc:"500 questions, Hindi/Urdu voiceover, Islam questions, daily 20 new questions, realistic pictures.",img:"logo.png"},{id:"s2",cat:"usa",title:"USA TikTok Account",price:"Ask Price",desc:"USA TikTok account for sale. Full details after order confirmation.",img:"logo.png"},{id:"s3",cat:"uk",title:"UK TikTok Account",price:"Ask Price",desc:"UK TikTok account for sale. Full details after order confirmation.",img:"logo.png"}];
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function items(){try{var x=JSON.parse(localStorage.getItem("appseller_items"));return x&&x.length?x:SEED.slice()}catch(e){return SEED.slice()}}
@@ -31,7 +38,7 @@ function orders(){try{return JSON.parse(localStorage.getItem("appseller_orders")
 function storeOrders(x){localStorage.setItem("appseller_orders",JSON.stringify(x))}
 function login(){if(document.getElementById("pass").value===PASS){document.getElementById("login").style.display="none";document.getElementById("panel").style.display="block";
 try{var st=JSON.parse(localStorage.getItem("appseller_settings"))||{};ep.value=st.easypaisa||"";jc.value=st.jazzcash||""}catch(e){}
-render();renderOrders()}else alert("Wrong passcode")}
+render();renderOrders();fetchRemote()}else alert("Wrong passcode")}
 function saveSettings(){localStorage.setItem("appseller_settings",JSON.stringify({easypaisa:ep.value.trim(),jazzcash:jc.value.trim()}));alert("Payment numbers saved!")}
 function renderOrders(){var os=orders();orderList.innerHTML=os.length?os.map(function(o,i){
 return '<div class="card"><b style="font-size:19px">'+esc(o.code)+'</b> • <span class="st">'+esc(o.status)+'</span><br>'+
@@ -45,10 +52,34 @@ function setOrder(i,st){var os=orders();os[i].status=st;os[i].delivery=document.
 alert(st==="Confirmed"?"Order confirm ho gaya. Buyer apne code se delivery dekh sakta hai.":"Order reject ho gaya.")}
 document.getElementById("img").onchange=function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){imgData=r.result};r.readAsDataURL(f)};
 function pricePreview(){var v=parseFloat(price.value);pricePrev.textContent="Website par price aise nazar aayegi: "+(isNaN(v)?"Ask Price":"Rs "+v.toLocaleString())}
-function save(){var x=items();var pv=parseFloat(price.value);var it={id:editId||"i"+Date.now(),cat:cat.value,title:title.value.trim(),price:isNaN(pv)?"Ask Price":"Rs "+pv.toLocaleString(),desc:desc.value.trim(),img:imgData||"logo.png"};if(!it.title)return alert("Title likho");
-if(editId){x=x.map(function(i){return i.id===editId?it:i})}else x.unshift(it);store(x);resetForm();render();alert("Saved! Website par nazar aayega.")}
-function resetForm(){editId=null;imgData="";title.value=price.value=desc.value="";pricePreview();formTitle.textContent="Add Listing (App / Account)"}
+
+document.getElementById("apkFile").onchange=async function(e){var f=e.target.files[0];if(!f)return;apkBlob=f;apkPrev.innerHTML="⏳ APK parh raha hoon...";
+try{apkInfo=await readApkInfo(f)}catch(err){apkInfo=null}
+if(!apkInfo||!apkInfo.valid){apkPrev.innerHTML="❌ Ye sahi APK nahi hai";return}
+cat.value="app";title.value=apkInfo.name||"";imgData=apkInfo.iconData||imgData;
+if(!desc.value)desc.value=(apkInfo.name||"App")+" — Version "+(apkInfo.versionName||"")+". Payment confirm hone ke baad app mil jayegi.";
+apkPrev.innerHTML=(imgData?'<img src="'+imgData+'" style="width:96px;height:96px;border-radius:20px">':'')+'<div style="font-size:20px;font-weight:900">'+esc(apkInfo.name)+'</div>Version: <b>'+esc(apkInfo.versionName||"-")+'</b> • Package: '+esc(apkInfo.package)+'<br>Size: '+(f.size/1048576).toFixed(1)+' MB<br>'+esc(apkInfo.scanNote)+(apkInfo.iconWarning?'<br>'+esc(apkInfo.iconWarning):'')+'<br><b style="color:#f5c542">Ab neeche qeemat likho aur Save Listing dabao 👇</b>';
+price.focus()};
+function b64(buf){var b=new Uint8Array(buf),s="";for(var i=0;i<b.length;i+=32768)s+=String.fromCharCode.apply(null,b.subarray(i,i+32768));return btoa(s)}
+async function uploadApkToCloud(it){if(!apkBlob||!apkInfo)return it;
+var id="appseller-"+it.title.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");var CH=600*1024,chunks=Math.ceil(apkBlob.size/CH);
+for(var i=0;i<chunks;i++){apkPrev.innerHTML="⬆️ Upload ho raha hai... "+Math.round(i*100/chunks)+"%";
+var data=b64(await apkBlob.slice(i*CH,(i+1)*CH).arrayBuffer());
+var r=await fetch(FS+"/apps/"+id+"/chunks/"+i,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields:{data:{stringValue:data}}})});
+if(!r.ok)throw new Error("chunk "+r.status)}
+var now=new Date().toISOString();var fields={name:{stringValue:it.title.slice(0,60)},category:{stringValue:"AppSeller"},description:{stringValue:it.desc},version:{stringValue:apkInfo.versionName||"1.0"},versionCount:{integerValue:"1"},size:{integerValue:String(apkBlob.size)},chunks:{integerValue:String(chunks)},fileName:{stringValue:it.title+".apk"},package:{stringValue:apkInfo.package||""},iconData:{stringValue:imgData||""},slug:{stringValue:id},sha256:{stringValue:apkInfo.sha256||""},permissions:{stringValue:(apkInfo.permissions||[]).join(",")},dangerous:{stringValue:(apkInfo.dangerous||[]).join(",")},sourceType:{stringValue:"upload"},sourceUrl:{stringValue:""},versionCode:{stringValue:String(apkInfo.versionCode||"")},externalUrl:{stringValue:""},downloads:{integerValue:"0"},historyJson:{stringValue:"[]"},createdAt:{stringValue:now},updatedAt:{stringValue:now},price:{stringValue:it.price}};
+var r2=await fetch(FS+"/apps/"+id,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields:fields})});
+if(!r2.ok)throw new Error("save "+r2.status);it.id=id;it.version=apkInfo.versionName;it.package=apkInfo.package;return it}
+async function fetchRemote(){try{var r=await fetch(FS+"/apps?pageSize=100");var j=await r.json();var docs=(j.documents||[]).filter(function(d){return d.name.indexOf("/apps/appseller-")>-1});
+var remote=docs.map(function(d){var f=d.fields||{};var g=function(k){return f[k]&&f[k].stringValue||""};return{id:d.name.split("/").pop(),cat:"app",title:g("name"),price:g("price")||"Ask Price",desc:g("description")||("Version "+g("version")),img:g("iconData")||"logo.png",version:g("version"),package:g("package"),remote:true}});
+var local=items().filter(function(i){return !remote.some(function(x){return x.id===i.id||(x.package&&x.package===i.package)})});
+store(remote.concat(local));render()}catch(e){}}
+
+async function save(){var x=items();var pv=parseFloat(price.value);var it={id:editId||"i"+Date.now(),cat:cat.value,title:title.value.trim(),price:isNaN(pv)?"Ask Price":"Rs "+pv.toLocaleString(),desc:desc.value.trim(),img:imgData||"logo.png"};if(!it.title)return alert("Title likho");
+try{it=await uploadApkToCloud(it)}catch(e){alert("Cloud upload nahi hua ("+e.message+"), listing is mobile par save ho gayi hai.")}
+x=items();if(editId||x.some(function(i){return i.id===it.id})){x=x.map(function(i){return i.id===(editId||it.id)?it:i});if(!x.some(function(i){return i.id===it.id}))x.unshift(it)}else x.unshift(it);store(x);resetForm();render();alert("Saved! Website par nazar aayega.")}
+function resetForm(){editId=null;imgData="";apkInfo=null;apkBlob=null;apkPrev.innerHTML="";title.value=price.value=desc.value="";pricePreview();formTitle.textContent="Add Listing (App / Account)"}
 function edit(id){var i=items().find(function(x){return x.id===id});editId=id;cat.value=i.cat;title.value=i.title;price.value=String(i.price).replace(/[^0-9.]/g,"");pricePreview();desc.value=i.desc;imgData=i.img;formTitle.textContent="Edit Listing";scrollTo(0,0)}
 function del(id){if(confirm("Delete this listing?")){store(items().filter(function(i){return i.id!==id}));render()}}
-function render(){list.innerHTML=items().map(function(i){return '<div class="card"><img class="thumb" src="'+esc(i.img)+'"><b>'+esc(i.title)+'</b><br>'+esc(i.cat.toUpperCase())+' • '+esc(i.price)+'<p>'+esc(i.desc)+'</p><button onclick="edit(\''+i.id+'\')">Edit</button><button onclick="del(\''+i.id+'\')">Delete</button></div>'}).join("")}
+function render(){list.innerHTML=items().map(function(i){return '<div class="card"><img class="thumb" src="'+esc(i.img)+'"><b>'+esc(i.title)+'</b><br>'+esc(i.cat.toUpperCase())+' • '+esc(i.price)+(i.version?' • v'+esc(i.version):'')+(i.package?'<br><small>'+esc(i.package)+'</small>':'')+'<p>'+esc(i.desc)+'</p><button onclick="edit(\''+i.id+'\')">Edit</button><button onclick="del(\''+i.id+'\')">Delete</button></div>'}).join("")}
 </script></body></html>
