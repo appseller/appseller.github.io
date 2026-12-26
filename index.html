@@ -225,7 +225,7 @@ if(o.status==="Confirmed"){
 var appItems=o.items.filter(function(i){return i.cat==="app"});
 appItems.forEach(function(i,ai){var lid=resolveListingId(i);
 var li=items().find(function(x){return x.id===lid})||{};
-h+='<div style="background:#14532d;border:3px solid #22c55e;border-radius:16px;padding:18px;margin-top:14px;text-align:center"><b style="font-size:26px">🎉 Payment Confirm — Aapki App Aa Gayi!</b><br>'+(li.img?'<img src="'+esc(li.img)+'" style="width:96px;height:96px;border-radius:20px;object-fit:cover;margin:12px 0">':'')+'<br><b style="font-size:22px">📱 '+esc(i.title)+'</b>'+(li.size?'<br>Size: '+(li.size/1048576).toFixed(0)+' MB':'')+'<button class="buy" style="font-size:24px;padding:20px;margin-top:14px" id="dlBtn-'+ai+'" onclick="downloadApk(\''+esc(lid)+'\',\''+esc(i.title)+'\',this)">⬇️ Download</button><div id="dlMsg-'+ai+'" style="margin-top:8px"></div></div>'});
+h+='<div style="background:#14532d;border:3px solid #22c55e;border-radius:16px;padding:18px;margin-top:14px;text-align:center"><b style="font-size:26px">🎉 Payment Confirm — Aapki App Aa Gayi!</b><br>'+(li.img?'<img src="'+esc(li.img)+'" style="width:96px;height:96px;border-radius:20px;object-fit:cover;margin:12px 0">':'')+'<br><b style="font-size:22px">📱 '+esc(i.title)+'</b>'+(li.size?'<br>Size: '+(li.size/1048576).toFixed(0)+' MB':'')+(li.directUrl?'<a class="buy" style="display:block;text-decoration:none;font-size:24px;padding:20px;margin-top:14px" id="dlBtn-'+ai+'" href="'+esc(li.directUrl)+'" download="'+esc(li.fileName||(i.title+".apk"))+'">⬇️ Download</a><div style="margin-top:8px">Click karte hi Chrome download shuru ho jayega.</div>':'<button class="buy" style="font-size:24px;padding:20px;margin-top:14px" id="dlBtn-'+ai+'" onclick="downloadApk(\''+esc(lid)+'\',\''+esc(i.title)+'\',this)">⬇️ Download</button><div id="dlMsg-'+ai+'" style="margin-top:8px"></div>')+'</div>'});
 var accNote=o.accountDelivery||(appItems.length?"":o.delivery);
 if(accNote)h+='<br><br>🎵 <b>Account delivery:</b><br>'+esc(accNote).replace(/\n/g,"<br>");
 else if(o.items.some(function(i){return i.cat!=="app"}))h+='<br><br>🎵 Your TikTok account is being made on your Gmail. Keep checking this order code.';
@@ -268,6 +268,7 @@ try{
 var doc=null;try{doc=await fsGet("/apps/"+listingId)}catch(e){}
 if(!doc||!doc.chunks)throw new Error("incomplete");
 var fileName=doc.fileName||(title+".apk");
+if(doc.directUrl){var da=document.createElement("a");da.href=doc.directUrl;da.download=fileName;document.body.appendChild(da);da.click();da.remove();btn.disabled=false;btn.textContent="⬇️ Dobara Download Karo";msg.innerHTML="✅ <b>Download Chrome mein shuru ho gaya hai!</b> Upar Chrome ki download patti dekho.";return}
 var total=parseInt(doc.chunks,10),expected=parseInt(doc.size,10)||0;
 msg.innerHTML="⬇️ <b>Download tayyar ho raha hai...</b> page band na karo, tayyar hote hi Chrome download khud shuru ho jayega.<br><span dir=\"rtl\" lang=\"ur\" style=\"font-size:18px\">ڈاؤن لوڈ تیار ہو رہا ہے، یہ صفحہ بند نہ کریں۔ تیار ہوتے ہی Chrome میں ڈاؤن لوڈ خود شروع ہو جائے گا۔</span>";
 var blob=null;
@@ -346,7 +347,7 @@ async function fetchRemote(){try{
 var r=await fetch(FS+":runQuery",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({structuredQuery:{from:[{collectionId:"apps"}],where:{fieldFilter:{field:{fieldPath:"category"},op:"EQUAL",value:{stringValue:"AppSeller"}}},limit:200}})});
 var rows=await r.json();
 var remote=rows.filter(function(x){return x.document}).map(function(x){var d=x.document,f=d.fields||{};var g=function(k){return f[k]&&f[k].stringValue||""};
-return{id:d.name.split("/").pop(),cat:"app",title:g("name"),price:g("price")||"Ask Price",desc:g("description")||("Version "+g("version")),img:g("iconData")||"logo.png",version:g("version"),package:g("package"),fileName:g("fileName"),chunks:(f.chunks&&f.chunks.integerValue)||"",size:parseInt((f.size&&f.size.integerValue)||"0",10)}});
+return{id:d.name.split("/").pop(),cat:"app",title:g("name"),price:g("price")||"Ask Price",desc:g("description")||("Version "+g("version")),img:g("iconData")||"logo.png",version:g("version"),package:g("package"),fileName:g("fileName"),directUrl:g("directUrl"),chunks:(f.chunks&&f.chunks.integerValue)||"",size:parseInt((f.size&&f.size.integerValue)||"0",10)}});
 var rsig=remote.map(function(x){return x.id+":"+x.price+":"+x.chunks}).join(",");
 if(remote.length&&rsig!==window._remoteSig){window._remoteSig=rsig;var local=items().filter(function(i){return i.cat!=="app"||!remote.some(function(x){return x.id===i.id||(x.package&&x.package===i.package)||slugify(x.title)===slugify(i.title)})});
 localStorage.setItem("appseller_items",JSON.stringify(remote.concat(local)));if(!document.getElementById("listView").classList.contains("hide")&&!selApp&&!selAcc)show(mode);}}catch(e){}}
