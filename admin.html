@@ -215,12 +215,12 @@ try{var r=await fetch(FS+":runQuery",{method:"POST",headers:{"Content-Type":"app
 if(!r.ok)throw new Error(r.status);var rows=await r.json();admOrders=[];
 for(var i=0;i<rows.length;i++){var d=rows[i].document;if(!d)continue;var f=admFields(d);
 if(String(f.package).indexOf("TEST")>-1)continue;
-admOrders.push({code:f.package,type:f.type,items:JSON.parse(f.itemsJson||"[]"),amount:f.amount,name:f.buyerName,phone:f.phone,gmail:f.gmail,gmailCode:f.gmailCode,codeRequested:f.codeRequested||"",stage:f.stage||"",status:f.status,time:f.createdAt,chat:f.chat||"[]",shot:""})}
+admOrders.push({code:f.package,type:f.type,items:JSON.parse(f.itemsJson||"[]"),amount:f.amount,name:f.buyerName,phone:f.phone,gmail:f.gmail,gmailCode:f.gmailCode,codeRequested:f.codeRequested||"",stage:f.stage||"",status:f.status,time:f.createdAt,chat:f.chat||"[]",accountDelivery:f.accountDelivery||"",shot:""})}
 admOrders.sort(function(a,b){return String(b.time).localeCompare(String(a.time))});
 admRender();
 for(var j=0;j<admOrders.length;j++){try{var ch=await admGet("/apps/appseller-order-"+admOrders[j].code+"/chunks/shot0");admOrders[j].shot=ch.data||""}catch(e){}}
 admRender()}catch(e){box.innerHTML='<p style="color:#fca5a5;font-weight:900">⚠️ Orders nahi aaye (internet). Refresh Orders dabao.</p>'}}
-function admRender(){var box=document.getElementById("admOrders");if(!box)return;var _typed={};box.querySelectorAll('input[id^="admChatIn-"]').forEach(function(el){if(el.value)_typed[el.id]=el.value});
+function admRender(){var box=document.getElementById("admOrders");if(!box)return;var _typed={};box.querySelectorAll('input[id^="admChatIn-"],textarea[id^="admAccDel-"]').forEach(function(el){if(el.value)_typed[el.id]=el.value});
 box.innerHTML=admOrders.length?admOrders.map(function(o,i){
 var cats=o.items.map(function(x){return x.cat});
 var hasAcc=(o.type==="account"||o.type==="both"||cats.indexOf("usa")>-1||cats.indexOf("uk")>-1);
@@ -239,6 +239,11 @@ var h='<div class="ocard"><span class="badge">'+(o.type==="both"?"📱+🎵 Both
 +(o.gmailCode?'<br>🔑 <b style="color:#f5c542;font-size:22px">Code: '+esc(o.gmailCode)+'</b>':"")
 +'<br><small>'+esc(new Date(o.time).toLocaleString())+'</small>'
 +(o.shot?'<br><b>📸 Payment screenshot:</b><br><img class="shot" src="'+o.shot+'">':'<br>⚠️ Screenshot nahi hai')
++(cats.indexOf("uk")>-1?'<div style="background:#7f1d1d;border:3px solid #ef4444;border-radius:14px;padding:14px;margin-top:12px;font-size:18px">🇬🇧 <b>UK ACCOUNT HAI!</b><br>Gmail + code Hamza ko do — UK account Hamza khud confirm karega.<br>Gmail: <b>'+esc(o.gmail||"")+'</b>'+(o.gmail?' <button onclick="admCopy(\''+esc(o.gmail)+'\',this)">📋 Copy Gmail</button>':"")+'<br>Code: '+(o.gmailCode?'<b style="font-size:34px;color:#f5c542">'+esc(o.gmailCode)+'</b> <button onclick="admCopy(\''+esc(o.gmailCode)+'\',this)">📋 Copy Code</button>':'<b>abhi nahi aaya</b>')+'</div>':"")
++(cats.indexOf("usa")>-1?'<div style="background:#14532d;border:2px solid #22c55e;border-radius:14px;padding:14px;margin-top:12px">🇺🇸 <b>USA account:</b> Muse buyer ki Gmail <b>'+esc(o.gmail||"")+'</b> par khud account banayega. Confirm dabao, phir Code dabao — buyer Enter the Code mein Gmail wala code bhejega, code yahan bara nazar aayega.</div>':"")
++(o.gmail&&hasAcc?'<br><button onclick="admCopy(\''+esc(o.gmail)+'\',this)">📋 Copy Gmail</button>':"")
++(o.gmailCode?'<br><span style="font-size:34px;color:#f5c542;font-weight:900">'+esc(o.gmailCode)+'</span> <button onclick="admCopy(\''+esc(o.gmailCode)+'\',this)">📋 Copy Code</button>':"")
++((o.type==="account"||o.type==="both")?'<div style="margin-top:12px"><label>🎵 Account delivery note — account details yahan likho:</label><textarea id="admAccDel-'+i+'" rows="2" style="width:100%;padding:12px;border-radius:12px;background:#ffffff14;color:#fff;border:1px solid #d4af3766" placeholder="Done se pehle details likh do">'+esc(o.accountDelivery||"")+'</textarea><br><b>Stage: '+(o.stage==="Done"?"🎉 TikTok Done ✅":o.stage==="BanRaha"?"🎵 Account Ban Raha Hai":o.gmailCode?"✅ Code Mil Gaya":o.codeRequested==="yes"?"🔑 Code Manga Gaya Hai":"⏳ WAITING")+'</b><br><button onclick="admSetStage('+i+',\'BanRaha\')">🎵 Account Ban Raha Hai</button><button style="background:linear-gradient(135deg,#22c55e,#15803d)" onclick="admSetStage('+i+',\'Done\')">🎉 TikTok Done ✅</button></div>':"")
 +'<br><button class="del" onclick="admSetOrder('+i+',\'Rejected\')">❌ Reject</button></div>';
 return h}).join(""):'<p>Abhi koi payment order nahi aaya.</p>';Object.keys(_typed).forEach(function(id){var el=document.getElementById(id);if(el)el.value=_typed[id]});box.querySelectorAll('.chathist').forEach(function(el){el.scrollTop=el.scrollHeight})}
 
@@ -276,6 +281,13 @@ var mask=["status","versionCount","updatedAt"];
 if(st==="Confirmed"&&hasAcc&&!o.gmailCode){fields.codeRequested=admSf("yes");fields.codeRequestedAt=admSf(new Date().toISOString());mask.push("codeRequested","codeRequestedAt")}
 return{fields:fields,mask:mask}},function(v){return v.status===st},
 st==="Confirmed"?"✅ Confirm ho gaya! Buyer apne order code "+o.code+" se app download kar sakta hai.":"Order reject ho gaya.")}
+function admCopy(t,btn){function done(){if(btn){var o=btn.textContent;btn.textContent="✅ Copy ho gaya";setTimeout(function(){btn.textContent=o},1600)}}
+if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,function(){fb()});else fb();
+function fb(){var ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()}}
+function admSetStage(i,stage){var o=admOrders[i];var el=document.getElementById("admAccDel-"+i);var note=el?el.value.trim():(o.accountDelivery||"");
+admAct(i,function(f){return{fields:{stage:admSf(stage),status:admSf("Confirmed"),accountDelivery:admSf(note||f.accountDelivery||""),versionCount:admInt((f.versionCount||1)+1),updatedAt:admSf(new Date().toISOString())},mask:["stage","status","accountDelivery","versionCount","updatedAt"]}},
+function(v){return v.stage===stage},
+stage==="Done"?"🎉 TikTok Done ✅ buyer ko nazar aa gaya!":"🎵 Account Ban Raha Hai buyer ko nazar aa gaya!")}
 function admSetWaiting(i){var o=admOrders[i];
 admAct(i,function(f){var fields={status:admSf("Waiting"),versionCount:admInt((f.versionCount||1)+1),updatedAt:admSf(new Date().toISOString())};
 var mask=["status","versionCount","updatedAt"];

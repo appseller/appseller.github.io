@@ -129,15 +129,9 @@ var cloudSettings=null;
 function settings(){if(cloudSettings)return cloudSettings;try{return JSON.parse(localStorage.getItem("appseller_settings"))||{}}catch(e){return{}}}
 function orders(){try{return JSON.parse(localStorage.getItem("appseller_orders"))||[]}catch(e){return[]}}
 
-/* Download service worker: tap Download -> Chrome apna download khud shuru karta hai (jaise pehli website/AppLo par hota tha), website par koi speed/timer box nahi. */
-var _dlSW=null;
-if("serviceWorker" in navigator){navigator.serviceWorker.register("dl-sw.js").then(function(r){_dlSW=r}).catch(function(){})}
-async function dlSWReady(){if(!("serviceWorker" in navigator))return false;
-try{var r=_dlSW||await navigator.serviceWorker.register("dl-sw.js");_dlSW=r;
-await navigator.serviceWorker.ready;
-if(navigator.serviceWorker.controller)return true;
-await new Promise(function(res){var to=setTimeout(res,2500);navigator.serviceWorker.addEventListener("controllerchange",function(){clearTimeout(to);res()},{once:true})});
-return !!navigator.serviceWorker.controller}catch(e){return false}}
+/* Purana download service worker hata diya: bari APK (216 MB) par Chrome download fail ho jata tha.
+   Ab file page mein tayyar hoti hai (bina speed/timer dikhaye), phir Chrome download khud shuru ho jata hai. */
+if("serviceWorker" in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})}).catch(function(){})}
 var FS="https://firestore.googleapis.com/v1/projects/applo-hamza786/databases/(default)/documents";
 function fsVal(v){if(v==null)return"";if(v.stringValue!==undefined)return v.stringValue;if(v.integerValue!==undefined)return parseInt(v.integerValue,10);if(v.booleanValue!==undefined)return v.booleanValue;return""}
 function fsFields(d){var o={},f=(d&&d.fields)||{};for(var k in f)o[k]=fsVal(f[k]);return o}
@@ -177,9 +171,9 @@ else e.innerHTML='<p style="color:#cfe8d6">Selected: '+(a?esc(a.title):"no app y
 function pay(ids){var sel=ids.map(function(id){return items().find(function(i){return i.id===id})}).filter(Boolean);
 var ns=sel.map(function(i){return num(i.price)});var total=ns.every(function(n){return n!==null})?("Rs "+ns.reduce(function(s,n){return s+n},0).toLocaleString()):"Ask Price";
 order={items:sel.map(function(i){return{title:i.title,cat:i.cat,price:i.price,id:i.id||"",listingId:(i.id&&String(i.id).indexOf("appseller-")===0)?i.id:"",package:i.package||"",fileName:i.fileName||""}}),amount:total,type:sel.length>1?"both":(sel[0].cat==="app"?"app":"account")};
-var st=settings();epNum.textContent=st.easypaisa||"⚠️ Number abhi nahi dala";jcNum.textContent=st.jazzcash||"⚠️ Number abhi nahi dala";if(!st.easypaisa&&!st.jazzcash)payOut.innerHTML='<div class="status" style="border:2px solid #ef4444">⚠️ <b>Seller ne payment number abhi nahi dala.</b> Paisay bhejne se pehle upar WhatsApp number par seller se number le lo.</div>';
+var st=settings();epNum.textContent=st.easypaisa||"⚠️ Number abhi nahi dala";jcNum.textContent=st.jazzcash||"⚠️ Number abhi nahi dala";
 payItem.innerHTML=sel.map(function(i){return '<p>• <b>'+esc(i.title)+'</b> — '+esc(i.price)+'</p>'}).join("");payAmt.textContent="Total: "+total;
-payOut.innerHTML="";shotData="";bShot.value="";bGmail.value="";
+payOut.innerHTML=(!st.easypaisa&&!st.jazzcash)?'<div class="status" style="border:2px solid #ef4444">⚠️ <b>Seller ne payment number abhi nahi dala.</b> Paisay bhejne se pehle upar WhatsApp number par seller se number le lo.</div>':"";shotData="";bShot.value="";bGmail.value="";
 document.getElementById("gmailBox").classList.toggle("hide",!sel.some(function(i){return i.cat!=="app"}));
 document.getElementById("listView").classList.add("hide");document.getElementById("home").classList.add("hide");document.getElementById("statusView").classList.add("hide");document.getElementById("payView").classList.remove("hide");scrollTo(0,0)}
 document.getElementById("bShot").onchange=function(e){var f=e.target.files[0];if(!f)return;var img=new Image(),r=new FileReader();
@@ -218,7 +212,7 @@ if(sig===_lastSig){schedulePoll(o);return}
 var prevWaiting=_wasWaiting;_lastSig=sig;
 var h='<div class="status" style="margin:12px 0 0"><b style="font-size:20px">'+esc(o.items.map(function(i){return i.title}).join(" + "))+'</b> — '+esc(o.amount)+'<br><small style="color:#9fc7ab">Order code (sirf backup ke liye): '+esc(o.code)+'</small><br>Status: <b style="color:#f5c542">'+esc(o.status==="Pending"?"WAITING":o.status)+'</b>';
 var hasAcc=o.items.some(function(i){return i.cat!=="app"});
-if(hasAcc&&o.status!=="Rejected"){var cur=o.stage==="Done"?5:o.stage==="BanRaha"?4:o.gmailCode?3:(o.codeRequested==="yes"||o.status==="Confirmed")?2:o.status==="Confirmed"?1:0;
+if(hasAcc&&o.status!=="Rejected"){var cur=o.stage==="Done"?5:o.stage==="BanRaha"?4:o.gmailCode?3:o.codeRequested==="yes"?2:o.status==="Confirmed"?1:0;
 var stages=["⏳ WAITING — payment check ho rahi hai, seller ke reply ka intezaar","✅ Confirmed — payment confirm ho gayi","🔑 Code Manga Gaya Hai — Enter the Code (Gmail wala code yahan likho)","✅ Code Mil Gaya","🎵 Account Ban Raha Hai","🎉 TikTok Done ✅"];
 h+='<div style="background:#00000033;border:2px solid #f5c542;border-radius:14px;padding:14px;margin-top:12px;text-align:left"><b style="color:#f5c542;font-size:20px">'+stages[cur]+'</b><br>'+stages.map(function(x,xi){return (xi<cur?'✅ ':xi===cur?'👉 ':'⬜ ')+x}).join('<br>')+'</div>';
 if(cur===5)h+='<div style="background:#14532d;border:2px solid #22c55e;border-radius:14px;padding:14px;margin-top:12px"><b style="font-size:24px">🎉 TikTok Done ✅</b><br>Aapka TikTok account ban gaya hai!'+(o.accountDelivery?'<br><br>'+esc(o.accountDelivery).replace(/\n/g,"<br>"):'')+'</div>'}
@@ -258,40 +252,60 @@ var hit=items().find(function(x){return x.cat==="app"&&String(x.id).indexOf("app
 if(hit)return hit.id;
 return "appseller-"+slugify(i.title)}
 function b64ToBytes(b64){var bin=atob(b64),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
+async function fetchChunkBytes(listingId,idx){
+var lastErr=null;
+for(var t=0;t<8;t++){try{var ch=await fsGet("/apps/"+listingId+"/chunks/"+idx);
+if(!ch.data)throw new Error("empty");
+return b64ToBytes(ch.data)}catch(e){lastErr=e;await new Promise(function(r){setTimeout(r,600*(t+1)+Math.random()*500)})}}
+throw lastErr||new Error("chunk")}
 async function downloadApk(listingId,title,btn){
 var msg=btn.parentNode.querySelector("div");
+if(btn.disabled)return;
+btn.disabled=true;
 try{
 var doc=null;try{doc=await fsGet("/apps/"+listingId)}catch(e){}
 if(!doc||!doc.chunks)throw new Error("incomplete");
 var fileName=doc.fileName||(title+".apk");
-if(await dlSWReady()){
-/* Chrome ka apna download: tap karte hi Chrome download bar/notification mein shuru ho jata hai */
-var a=document.createElement("a");
-a.href="dl-download?id="+encodeURIComponent(listingId)+"&name="+encodeURIComponent(fileName);
-a.download=fileName;document.body.appendChild(a);a.click();a.remove();
-msg.innerHTML="⬇️ <b>Download Chrome mein shuru ho gaya hai</b> — upar Chrome ki download wali patti/notification mein dekho. Poora ho jaye to Downloads mein ja kar APK install kar lo.";
-btn.textContent="⬇️ Dobara Download Karo";return}
-/* Fallback (purana browser): bina speed/timer dikhaye file bana kar de do */
-btn.disabled=true;msg.innerHTML="⬇️ <b>Download ho raha hai...</b> page band na karo.";
-var total=parseInt(doc.chunks,10),parts=new Array(total),next=0;
-async function worker(){while(next<total){var idx=next++;
-var ch=null;for(var tt=0;tt<6&&!ch;tt++){try{ch=await fsGet("/apps/"+listingId+"/chunks/"+idx)}catch(e){if(tt===5)throw e;await new Promise(function(r){setTimeout(r,500*(tt+1)+Math.random()*400)})}}
-parts[idx]=b64ToBytes(ch.data)}}
+var total=parseInt(doc.chunks,10),expected=parseInt(doc.size,10)||0;
+msg.innerHTML="⬇️ <b>Download tayyar ho raha hai...</b> page band na karo, tayyar hote hi Chrome download khud shuru ho jayega.";
+var blob=null;
+/* Pehle OPFS: chunks seedha phone ki file mein likhte hain (RAM full nahi hoti, bari app bhi chalti hai) */
+try{
+if(navigator.storage&&navigator.storage.getDirectory){
+var root=await navigator.storage.getDirectory();
+try{await root.removeEntry("appseller-dl.apk")}catch(e){}
+var fh=await root.getFileHandle("appseller-dl.apk",{create:true});
+var wr=await fh.createWritable();
+var pending={},nextFetch=0,nextWrite=0,written=0;
+function fill(){while(nextFetch<total&&nextFetch<nextWrite+12){(function(i){pending[i]=fetchChunkBytes(listingId,i)})(nextFetch);nextFetch++}}
+fill();
+while(nextWrite<total){var bytes=await pending[nextWrite];delete pending[nextWrite];nextWrite++;fill();
+await wr.write(bytes);written+=bytes.length}
+await wr.close();
+if(expected&&written!==expected)throw new Error("size");
+var f=await fh.getFile();
+blob=new Blob([f],{type:"application/vnd.android.package-archive"});
+if(expected&&blob.size!==expected)throw new Error("size");
+}}catch(e){blob=null}
+/* Fallback: memory mein jod kar (chhoti app / purana browser) */
+if(!blob){
+var parts=new Array(total),next=0;
+async function worker(){while(next<total){var i=next++;parts[i]=await fetchChunkBytes(listingId,i)}}
 var ws=[];for(var w=0;w<Math.min(16,total);w++)ws.push(worker());
 await Promise.all(ws);
-var blob=new Blob(parts,{type:"application/vnd.android.package-archive"});
-if(doc.size&&blob.size!==parseInt(doc.size,10))throw new Error("size");
-var a2=document.createElement("a");a2.href=URL.createObjectURL(blob);
-a2.download=fileName;document.body.appendChild(a2);a2.click();a2.remove();
-setTimeout(function(){URL.revokeObjectURL(a2.href)},120000);
-msg.innerHTML="✅ <b>Download ho gaya!</b> Downloads mein ja kar APK install kar lo.";
+blob=new Blob(parts,{type:"application/vnd.android.package-archive"});
+parts=null;
+if(expected&&blob.size!==expected)throw new Error("size")}
+var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+a.download=fileName;document.body.appendChild(a);a.click();a.remove();
+setTimeout(function(){URL.revokeObjectURL(a.href)},300000);
+msg.innerHTML="✅ <b>Download Chrome mein shuru ho gaya hai!</b> Upar Chrome ki download wali patti/notification mein dekho. Poora ho jaye to Downloads mein ja kar APK install kar lo.";
 btn.textContent="⬇️ Dobara Download Karo";btn.disabled=false;
 }catch(e){
 btn.disabled=false;btn.textContent="⬇️ Dobara Download Karo (Retry)";
 msg.innerHTML=(e.message==="incomplete")
 ?'<span dir="rtl" lang="ur" style="font-size:18px">یہ ایپ ابھی مکمل اپ لوڈ نہیں ہوئی، اس لیے ڈاؤن لوڈ نہیں ہو سکتی۔ واٹس ایپ پر بیچنے والے کو بتائیں۔</span><br><a href="https://wa.me/923717517376" target="_blank" rel="noopener" style="color:#f5c542;font-weight:900">💬 WhatsApp: +92 371 7517376</a>'
-:"⚠️ Download ruk gaya (internet slow/band). Upar <b>Dobara Download</b> dabao, Chrome mein phir shuru ho jayega. Wi-Fi par zyada tez hoga."}}
-
+:"⚠️ Download ruk gaya (internet slow/band). Upar <b>Dobara Download</b> dabao. Wi-Fi par zyada tez hoga."}}
 function parseChat(s){try{var a=JSON.parse(s||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}}
 function chatBoxHTML(o){var msgs=parseChat(o.chat);var last=msgs[msgs.length-1];
 var h='<div class="chatbox"><h4>💬 Chat — Seller se baat karo</h4>';
