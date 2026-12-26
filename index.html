@@ -267,7 +267,7 @@ var doc=null;try{doc=await fsGet("/apps/"+listingId)}catch(e){}
 if(!doc||!doc.chunks)throw new Error("incomplete");
 var fileName=doc.fileName||(title+".apk");
 var total=parseInt(doc.chunks,10),expected=parseInt(doc.size,10)||0;
-msg.innerHTML="⬇️ <b>Download tayyar ho raha hai...</b> page band na karo, tayyar hote hi Chrome download khud shuru ho jayega.";
+msg.innerHTML="⬇️ <b>Download tayyar ho raha hai...</b> page band na karo, tayyar hote hi Chrome download khud shuru ho jayega.<br><span dir=\"rtl\" lang=\"ur\" style=\"font-size:18px\">ڈاؤن لوڈ تیار ہو رہا ہے، یہ صفحہ بند نہ کریں۔ تیار ہوتے ہی Chrome میں ڈاؤن لوڈ خود شروع ہو جائے گا۔</span>";
 var blob=null;
 /* Pehle OPFS: chunks seedha phone ki file mein likhte hain (RAM full nahi hoti, bari app bhi chalti hai) */
 try{
@@ -299,7 +299,7 @@ if(expected&&blob.size!==expected)throw new Error("size")}
 var a=document.createElement("a");a.href=URL.createObjectURL(blob);
 a.download=fileName;document.body.appendChild(a);a.click();a.remove();
 setTimeout(function(){URL.revokeObjectURL(a.href)},300000);
-msg.innerHTML="✅ <b>Download Chrome mein shuru ho gaya hai!</b> Upar Chrome ki download wali patti/notification mein dekho. Poora ho jaye to Downloads mein ja kar APK install kar lo.";
+msg.innerHTML="✅ <b>Download Chrome mein shuru ho gaya hai!</b> Upar Chrome ki download wali patti/notification mein dekho. Agar download nazar na aaye to upar <b>Dobara Download Karo</b> wala button dabao. Poora ho jaye to Downloads mein ja kar APK install kar lo.";
 btn.textContent="⬇️ Dobara Download Karo";btn.disabled=false;
 }catch(e){
 btn.disabled=false;btn.textContent="⬇️ Dobara Download Karo (Retry)";
