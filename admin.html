@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><link rel="icon" href="logo.png"><title>AppSeller Admin</title>
-<style>*{box-sizing:border-box;font-family:system-ui}body{background:#07130d;color:#fff;padding:18px;max-width:700px;margin:auto;text-align:center}h1{color:#f5c542}input{width:100%;padding:14px;margin:7px 0;border-radius:12px;border:1px solid #d4af3766;background:#ffffff14;color:#fff;font-size:17px}button{background:linear-gradient(135deg,#22c55e,#b45309);color:#fff;border:0;padding:15px 24px;border-radius:14px;font-weight:900;font-size:17px;cursor:pointer;margin:8px 4px}.del{background:linear-gradient(135deg,#ef4444,#991b1b);padding:10px 16px;font-size:15px}.card{background:#ffffff10;border:1px solid #d4af3744;border-radius:16px;padding:14px;margin:12px 0;text-align:left;display:flex;gap:12px;align-items:center}.card img{width:64px;height:64px;border-radius:14px;object-fit:cover}a{color:#f5c542;font-weight:800}.box{border:2px dashed #22c55e;background:#22c55e18;border-radius:18px;padding:20px;margin:16px 0}.pricebox{border:2px solid #f5c542;background:#f5c54222;border-radius:16px;padding:14px;margin:14px 0}.small{font-size:14px;opacity:.9}.optrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:12px 0}.optrow button{width:100%;margin:0;padding:18px 8px;font-size:20px;border-radius:16px}.waitbtn{background:linear-gradient(135deg,#f59e0b,#b45309)}.codebtn{background:linear-gradient(135deg,#2563eb,#1d4ed8)}.optrow button.active{outline:4px solid #fff;box-shadow:0 0 0 6px #f5c542}.ocard{background:#ffffff10;border:2px solid #d4af3744;border-radius:18px;padding:16px;margin:14px 0;text-align:left;line-height:1.6}.badge{display:inline-block;background:#f5c542;color:#111;font-weight:900;padding:4px 12px;border-radius:999px}.shot{width:100%;max-width:400px;border-radius:14px;margin:8px 0}details{margin:18px 0;text-align:left}summary{cursor:pointer;font-weight:800;color:#f5c542}.chatbox{background:#00000033;border:2px solid #d4af3766;border-radius:14px;padding:12px;margin-top:14px;text-align:left}
+<style>*{box-sizing:border-box;font-family:system-ui}body{background:#07130d;color:#fff;padding:18px;max-width:700px;margin:auto;text-align:center}h1{color:#f5c542}input{width:100%;padding:14px;margin:7px 0;border-radius:12px;border:1px solid #d4af3766;background:#ffffff14;color:#fff;font-size:17px}button{background:linear-gradient(135deg,#22c55e,#b45309);color:#fff;border:0;padding:15px 24px;border-radius:14px;font-weight:900;font-size:17px;cursor:pointer;margin:8px 4px}.del{background:linear-gradient(135deg,#ef4444,#991b1b);padding:10px 16px;font-size:15px}.card{background:#ffffff10;border:1px solid #d4af3744;border-radius:16px;padding:14px;margin:12px 0;text-align:left;display:flex;gap:12px;align-items:center}.card img{width:64px;height:64px;border-radius:14px;object-fit:cover}a{color:#f5c542;font-weight:800}.box{border:2px dashed #22c55e;background:#22c55e18;border-radius:18px;padding:20px;margin:16px 0}.pricebox{border:2px solid #f5c542;background:#f5c54222;border-radius:16px;padding:14px;margin:14px 0}.small{font-size:14px;opacity:.9}.optrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:12px 0}.optrow button{width:100%;margin:0;padding:18px 8px;font-size:20px;border-radius:16px}.waitbtn{background:linear-gradient(135deg,#f59e0b,#b45309)}.codebtn{background:linear-gradient(135deg,#2563eb,#1d4ed8)}.createbtn{background:linear-gradient(135deg,#7c3aed,#4c1d95);width:100%;font-size:21px;padding:19px 10px;border-radius:16px}.createbtn.active{outline:4px solid #fff;box-shadow:0 0 0 6px #f5c542}.createbtn:disabled{opacity:.55}.optrow button.active{outline:4px solid #fff;box-shadow:0 0 0 6px #f5c542}.ocard{background:#ffffff10;border:2px solid #d4af3744;border-radius:18px;padding:16px;margin:14px 0;text-align:left;line-height:1.6}.badge{display:inline-block;background:#f5c542;color:#111;font-weight:900;padding:4px 12px;border-radius:999px}.shot{width:100%;max-width:400px;border-radius:14px;margin:8px 0}details{margin:18px 0;text-align:left}summary{cursor:pointer;font-weight:800;color:#f5c542}.chatbox{background:#00000033;border:2px solid #d4af3766;border-radius:14px;padding:12px;margin-top:14px;text-align:left}
 .chatbox h4{color:#f5c542;margin:0 0 8px;font-size:17px}
 .chathist{max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:7px;margin-bottom:9px}
 .chatmsg{max-width:86%;padding:8px 12px;border-radius:14px;line-height:1.45;word-break:break-word;font-size:15px}
@@ -18,8 +18,8 @@
 
 <div id="panel" style="display:none">
 <div style="border:3px solid #f5c542;background:#f5c54218;border-radius:18px;padding:16px;margin:14px 0;text-align:left">
-<h2 style="color:#f5c542;margin:4px 0">🧾 Orders — Confirm / Waiting / Code</h2>
-<p style="font-size:17px;line-height:1.6;margin:6px 0">Har order ke <b>sab se upar teen bare button</b> hain:<br>✅ <b>Confirm</b> = paisay mil gaye, buyer ko app/account mil jayega<br>⏳ <b>Waiting</b> = buyer ko bara WAITING + "thoda time lagega" nazar aayega<br>📩 <b>Code</b> = code mango (sirf account wale order par; app wale par Code nahi hota)</p>
+<h2 style="color:#f5c542;margin:4px 0">🧾 Orders — Confirm Payment / Waiting / Create Account / Code</h2>
+<p style="font-size:17px;line-height:1.6;margin:6px 0">Har order ke <b>sab se upar bare button</b> hain:<br>✅ <b>Confirm Payment</b> = paisay mil gaye, order confirm<br>⏳ <b>Waiting</b> = buyer ko bara WAITING nazar aayega<br>🎵 <b>Create Account</b> (neeche, sirf USA/UK account par) = Muse khud account banana shuru karega, code bhi khud mangega<br>📩 <b>Code</b> = code mango (sirf account par; app par Code/Create Account nahi)</p>
 <button onclick="admLoadOrders()" style="font-size:18px">🔄 Refresh Orders</button>
 <div id="admOrders"><p>⏳ Orders aa rahe hain...</p></div>
 </div>
@@ -215,7 +215,7 @@ try{var r=await fetch(FS+":runQuery",{method:"POST",headers:{"Content-Type":"app
 if(!r.ok)throw new Error(r.status);var rows=await r.json();admOrders=[];
 for(var i=0;i<rows.length;i++){var d=rows[i].document;if(!d)continue;var f=admFields(d);
 if(String(f.package).indexOf("TEST")>-1)continue;
-admOrders.push({code:f.package,type:f.type,items:JSON.parse(f.itemsJson||"[]"),amount:f.amount,name:f.buyerName,phone:f.phone,gmail:f.gmail,gmailCode:f.gmailCode,codeRequested:f.codeRequested||"",stage:f.stage||"",status:f.status,time:f.createdAt,chat:f.chat||"[]",accountDelivery:f.accountDelivery||"",shot:""})}
+admOrders.push({code:f.package,type:f.type,items:JSON.parse(f.itemsJson||"[]"),amount:f.amount,name:f.buyerName,phone:f.phone,gmail:f.gmail,gmailCode:f.gmailCode,codeRequested:f.codeRequested||"",createAccountRequested:f.createAccountRequested||"",stage:f.stage||"",status:f.status,time:f.createdAt,chat:f.chat||"[]",accountDelivery:f.accountDelivery||"",shot:""})}
 admOrders.sort(function(a,b){return String(b.time).localeCompare(String(a.time))});
 admRender();
 for(var j=0;j<admOrders.length;j++){try{var ch=await admGet("/apps/appseller-order-"+admOrders[j].code+"/chunks/shot0");admOrders[j].shot=ch.data||""}catch(e){}}
@@ -227,11 +227,13 @@ var hasAcc=(o.type==="account"||o.type==="both"||cats.indexOf("usa")>-1||cats.in
 var isWait=(o.status==="Pending"||o.status==="Waiting");
 var h='<div class="ocard"><span class="badge">'+(o.type==="both"?"📱+🎵 Both":o.type==="app"?"📱 App":"🎵 Account")+'</span> <b style="font-size:20px">'+esc(o.code)+'</b> • <b style="color:#f5c542">'+esc(o.status)+'</b>'
 +'<div class="optrow">'
-+'<button class="'+(o.status==="Confirmed"?"active":"")+'" onclick="admSetOrder('+i+',\'Confirmed\')">✅ Confirm</button>'
++'<button class="'+(o.status==="Confirmed"?"active":"")+'" onclick="admSetOrder('+i+',\'Confirmed\')">✅ Confirm Payment</button>'
 +'<button class="waitbtn '+(isWait?"active":"")+'" '+(o.status==="Rejected"||o.stage==="Done"?"disabled":"")+' onclick="admSetWaiting('+i+')">⏳ Waiting</button>'
 +(hasAcc?'<button class="codebtn '+(o.codeRequested==="yes"&&!o.gmailCode?"active":"")+'" '+(o.gmailCode||o.status==="Rejected"?"disabled":"")+' onclick="admAskCode('+i+')">📩 Code</button>':"")
-+'</div><div id="admMsg-'+i+'" style="font-weight:800"></div>'
-+(hasAcc?'<small>📩 Code dabao to buyer ko Enter the Code wala khana nazar aayega.</small>':'<small>📱 App order hai — Code wala option nahi, sirf Confirm / Waiting.</small>')
++'</div>'
++(hasAcc?'<button class="createbtn '+(o.createAccountRequested==="yes"?"active":"")+'" '+(o.status==="Rejected"||o.stage==="Done"?"disabled":"")+' onclick="admCreateAccount('+i+')">🎵 Create Account'+(cats.indexOf("usa")>-1?" (USA)":cats.indexOf("uk")>-1?" (UK)":"")+'</button>':"")
++'<div id="admMsg-'+i+'" style="font-weight:800"></div>'
++(hasAcc?'<small>🎵 <b>Create Account</b> dabao to Muse khud account banana shuru karega aur code khud mangega. 📩 Code alag se bhi hai.</small>':'<small>📱 App order hai — Code/Create Account nahi, sirf Confirm Payment / Waiting.</small>')
 +admChatHTML(o,i)
 +'<br>'+esc(o.items.map(function(x){return x.title+" — "+x.price}).join(" + "))
 +'<br>Amount: <b style="color:#f5c542;font-size:18px">'+esc(o.amount)+'</b><br>Buyer: '+esc(o.name)+' • '+esc(o.phone)
@@ -240,7 +242,7 @@ var h='<div class="ocard"><span class="badge">'+(o.type==="both"?"📱+🎵 Both
 +'<br><small>'+esc(new Date(o.time).toLocaleString())+'</small>'
 +(o.shot?'<br><b>📸 Payment screenshot:</b><br><img class="shot" src="'+o.shot+'">':'<br>⚠️ Screenshot nahi hai')
 +(cats.indexOf("uk")>-1?'<div style="background:#7f1d1d;border:3px solid #ef4444;border-radius:14px;padding:14px;margin-top:12px;font-size:18px">🇬🇧 <b>UK ACCOUNT HAI!</b><br>Gmail + code Hamza ko do — UK account Hamza khud confirm karega.<br>Gmail: <b>'+esc(o.gmail||"")+'</b>'+(o.gmail?' <button onclick="admCopy(\''+esc(o.gmail)+'\',this)">📋 Copy Gmail</button>':"")+'<br>Code: '+(o.gmailCode?'<b style="font-size:34px;color:#f5c542">'+esc(o.gmailCode)+'</b> <button onclick="admCopy(\''+esc(o.gmailCode)+'\',this)">📋 Copy Code</button>':'<b>abhi nahi aaya</b>')+'</div>':"")
-+(cats.indexOf("usa")>-1?'<div style="background:#14532d;border:2px solid #22c55e;border-radius:14px;padding:14px;margin-top:12px">🇺🇸 <b>USA account:</b> Muse buyer ki Gmail <b>'+esc(o.gmail||"")+'</b> par khud account banayega. Confirm dabao, phir Code dabao — buyer Enter the Code mein Gmail wala code bhejega, code yahan bara nazar aayega.</div>':"")
++(cats.indexOf("usa")>-1?'<div style="background:#14532d;border:2px solid #22c55e;border-radius:14px;padding:14px;margin-top:12px">🇺🇸 <b>USA account:</b> Muse buyer ki Gmail <b>'+esc(o.gmail||"")+'</b> par khud account banayega. Confirm Payment dabao, phir Create Account (USA) dabao — Muse code khud mangega, buyer Enter the Code mein code bhejega.</div>':"")
 +(o.gmail&&hasAcc?'<br><button onclick="admCopy(\''+esc(o.gmail)+'\',this)">📋 Copy Gmail</button>':"")
 +(o.gmailCode?'<br><span style="font-size:34px;color:#f5c542;font-weight:900">'+esc(o.gmailCode)+'</span> <button onclick="admCopy(\''+esc(o.gmailCode)+'\',this)">📋 Copy Code</button>':"")
 +((o.type==="account"||o.type==="both")?'<div style="margin-top:12px"><label>🎵 Account delivery note — account details yahan likho:</label><textarea id="admAccDel-'+i+'" rows="2" style="width:100%;padding:12px;border-radius:12px;background:#ffffff14;color:#fff;border:1px solid #d4af3766" placeholder="Done se pehle details likh do">'+esc(o.accountDelivery||"")+'</textarea><br><b>Stage: '+(o.stage==="Done"?"🎉 TikTok Done ✅":o.stage==="BanRaha"?"🎵 Account Ban Raha Hai":o.gmailCode?"✅ Code Mil Gaya":o.codeRequested==="yes"?"🔑 Code Manga Gaya Hai":"⏳ WAITING")+'</b><br><button onclick="admSetStage('+i+',\'BanRaha\')">🎵 Account Ban Raha Hai</button><button style="background:linear-gradient(135deg,#22c55e,#15803d)" onclick="admSetStage('+i+',\'Done\')">🎉 TikTok Done ✅</button></div>':"")
@@ -278,9 +280,9 @@ alert(doneMsg);admLoadOrders();return true}
 function admSetOrder(i,st){var o=admOrders[i];var hasAcc=o.items.some(function(x){return x.cat!=="app"});
 admAct(i,function(f){var fields={status:admSf(st),versionCount:admInt((f.versionCount||1)+1),updatedAt:admSf(new Date().toISOString())};
 var mask=["status","versionCount","updatedAt"];
-if(st==="Confirmed"&&hasAcc&&!o.gmailCode){fields.codeRequested=admSf("yes");fields.codeRequestedAt=admSf(new Date().toISOString());mask.push("codeRequested","codeRequestedAt")}
+if(st==="Confirmed"&&hasAcc){fields.createAccountRequested=admSf("yes");mask.push("createAccountRequested");if(!o.gmailCode){fields.codeRequested=admSf("yes");fields.codeRequestedAt=admSf(new Date().toISOString());mask.push("codeRequested","codeRequestedAt")}}
 return{fields:fields,mask:mask}},function(v){return v.status===st},
-st==="Confirmed"?"✅ Confirm ho gaya! Buyer apne order code "+o.code+" se app download kar sakta hai.":"Order reject ho gaya.")}
+st==="Confirmed"?(hasAcc?"✅ Confirm Payment ho gaya! Muse khud account banana shuru karega aur code khud mangega.":"✅ Confirm Payment ho gaya! Buyer app download kar sakta hai."):"Order reject ho gaya.")}
 function admCopy(t,btn){function done(){if(btn){var o=btn.textContent;btn.textContent="✅ Copy ho gaya";setTimeout(function(){btn.textContent=o},1600)}}
 if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,function(){fb()});else fb();
 function fb(){var ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()}}
@@ -291,9 +293,16 @@ stage==="Done"?"🎉 TikTok Done ✅ buyer ko nazar aa gaya!":"🎵 Account Ban 
 function admSetWaiting(i){var o=admOrders[i];
 admAct(i,function(f){var fields={status:admSf("Waiting"),versionCount:admInt((f.versionCount||1)+1),updatedAt:admSf(new Date().toISOString())};
 var mask=["status","versionCount","updatedAt"];
+fields.createAccountRequested=admSf("");mask.push("createAccountRequested");
 if(!o.gmailCode){fields.codeRequested=admSf("");fields.codeRequestedAt=admSf("");mask.push("codeRequested","codeRequestedAt")}
 return{fields:fields,mask:mask}},function(v){return v.status==="Waiting"},
 "⏳ Waiting lag gaya! Buyer ko bara WAITING aur Urdu tasalli wala message nazar aa raha hai.")}
+function admCreateAccount(i){var o=admOrders[i];
+admAct(i,function(f){var fields={status:admSf("Confirmed"),createAccountRequested:admSf("yes"),accountDelivery:admSf(o.accountDelivery||"Your TikTok account is being made on your Gmail. Keep checking this order code."),versionCount:admInt((f.versionCount||1)+1),updatedAt:admSf(new Date().toISOString())};
+var mask=["status","createAccountRequested","accountDelivery","versionCount","updatedAt"];
+if(!f.gmailCode){fields.codeRequested=admSf("yes");fields.codeRequestedAt=admSf(new Date().toISOString());mask.push("codeRequested","codeRequestedAt")}
+return{fields:fields,mask:mask}},function(v){return v.createAccountRequested==="yes"&&v.status==="Confirmed"&&(v.gmailCode||v.codeRequested==="yes")},
+"🎵 Ho gaya! Muse khud account banana shuru karega aur buyer se code khud mangega. Aap ko kuch nahi karna.")}
 function admAskCode(i){var o=admOrders[i];
 admAct(i,function(f){return{fields:{codeRequested:admSf("yes"),codeRequestedAt:admSf(new Date().toISOString()),versionCount:admInt((f.versionCount||1)+1),updatedAt:admSf(new Date().toISOString())},mask:["codeRequested","codeRequestedAt","versionCount","updatedAt"]}},
 function(v){return v.codeRequested==="yes"},

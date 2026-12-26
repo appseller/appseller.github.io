@@ -3,6 +3,9 @@
 .optrow button{width:100%;margin:0;padding:18px 10px;font-size:20px;border-radius:16px}
 .waitbtn{background:linear-gradient(135deg,#f59e0b,#b45309)}
 .codebtn{background:linear-gradient(135deg,#2563eb,#1d4ed8)}
+.createbtn{background:linear-gradient(135deg,#7c3aed,#4c1d95);width:100%;font-size:21px;padding:19px 10px;border-radius:16px}
+.createbtn.active{outline:4px solid #fff;box-shadow:0 0 0 6px #f5c542}
+.createbtn:disabled{opacity:.55}
 .optrow button.active{outline:4px solid #fff;box-shadow:0 0 0 6px #f5c542}
 .optrow button:disabled{opacity:.55}
 .chatbox{background:#00000033;border:2px solid #d4af3766;border-radius:14px;padding:12px;margin-top:14px;text-align:left}
@@ -17,7 +20,7 @@
 .chatempty{opacity:.85;font-size:14px}
 </style></head><body>
 <div style="text-align:center"><img src="logo.png" alt="AppSeller" style="width:110px;height:110px;border-radius:24px;object-fit:cover;border:2px solid #f5c542"></div><div class="badge">🔒 PRIVATE — SIRF HAMZA KE LIYE</div><h1>✅ AppSeller Confirm</h1><p><b>Alag Confirm Site</b> — payment confirm karne ke liye</p>
-<div class="note" style="font-size:19px"><b>Har order ke SAB SE UPAR teen bare button hain:</b><br>✅ <b>Confirm</b> = paisay mil gaye<br>⏳ <b>Waiting</b> = buyer ko WAITING + "thoda time lagega" nazar aayega<br>📩 <b>Code</b> = code mango (sirf account wale order par; app wale par Code nahi hota)</div><p>Har order par bare options hain: <b>✅ Confirm</b> • <b>⏳ Waiting</b> • account ho to <b>📩 Code</b> (app wale order par Code nahi hota). Jab tak aap koi reply nahi dete, buyer ko bara <b>WAITING</b> animation nazar aata hai. Payment screenshot dekh kar <b>Confirm</b> karo. Confirm karte hi buyer ko uske order code par <b>app ka APK download khud mil jayega</b> — koi download link likhne ki zaroorat nahi. Account ho to uski delivery note neeche likh sakte ho.</p>
+<div class="note" style="font-size:19px"><b>Har order ke SAB SE UPAR bare button hain:</b><br>✅ <b>Confirm Payment</b> = paisay mil gaye, order confirm<br>⏳ <b>Waiting</b> = buyer ko WAITING + "thoda time lagega" nazar aayega<br>🎵 <b>Create Account</b> (neeche, sirf USA/UK account par) = Muse ko batao, Muse khud account banana shuru karega aur code bhi khud mangega<br>📩 <b>Code</b> = code mango (sirf account wale order par; app wale par Code/Create Account nahi hota)</div><p>Payment screenshot dekh kar <b>Confirm Payment</b> karo. Account order ho to phir <b>Create Account</b> dabao — uske baad Muse khud account banana shuru kar dega, code khud mangega, aap ko kuch nahi karna. App order par Confirm Payment karte hi buyer ko <b>APK download khud mil jayega</b>.</p>
 
 <div id="login"><input type="password" id="pass" placeholder="Passcode"><button onclick="login()">Login</button></div>
 <div id="panel" style="display:none"><h2>🧾 Payment Orders</h2><button onclick="loadCloudOrders()">🔄 Refresh Orders</button><div id="orderList"></div></div>
@@ -45,7 +48,7 @@ if(!r.ok)throw new Error(r.status);var rows=await r.json();
 var list=[];
 for(var i=0;i<rows.length;i++){var d=rows[i].document;if(!d)continue;var f=fsFields(d);
 if(String(f.package).indexOf("TEST")>-1)continue;
-var o={code:f.package,type:f.type,items:JSON.parse(f.itemsJson||"[]"),amount:f.amount,name:f.buyerName,phone:f.phone,gmail:f.gmail,gmailCode:f.gmailCode,codeRequested:f.codeRequested||"",codeRequestedAt:f.codeRequestedAt||"",stage:f.stage||"",status:f.status,delivery:f.delivery,appDelivery:f.appDelivery,accountDelivery:f.accountDelivery,time:f.createdAt,versionCount:f.versionCount,chat:f.chat||"[]",shot:""};
+var o={code:f.package,type:f.type,items:JSON.parse(f.itemsJson||"[]"),amount:f.amount,name:f.buyerName,phone:f.phone,gmail:f.gmail,gmailCode:f.gmailCode,codeRequested:f.codeRequested||"",codeRequestedAt:f.codeRequestedAt||"",createAccountRequested:f.createAccountRequested||"",stage:f.stage||"",status:f.status,delivery:f.delivery,appDelivery:f.appDelivery,accountDelivery:f.accountDelivery,time:f.createdAt,versionCount:f.versionCount,chat:f.chat||"[]",shot:""};
 try{var ch=await fsGet("/apps/appseller-order-"+o.code+"/chunks/shot0");o.shot=ch.data||""}catch(e){}
 list.push(o)}
 list.sort(function(a,b){return String(b.time).localeCompare(String(a.time))});
@@ -67,17 +70,19 @@ var cats=o.items.map(function(x){return x.cat});
 var hasAccOpt=(o.type==="account"||o.type==="both"||cats.indexOf("usa")>-1||cats.indexOf("uk")>-1);
 var isWaitState=(o.status==="Pending"||o.status==="Waiting");
 var optHtml='<div class="optrow">'
-+'<button id="cfBtn-'+i+'" class="'+(o.status==="Confirmed"?"active":"")+'" onclick="setOrder('+i+',\'Confirmed\')">✅ Confirm</button>'
++'<button id="cfBtn-'+i+'" class="'+(o.status==="Confirmed"?"active":"")+'" onclick="setOrder('+i+',\'Confirmed\')">✅ Confirm Payment</button>'
 +'<button id="wtBtn-'+i+'" class="waitbtn '+(isWaitState?"active":"")+'" '+(o.status==="Rejected"||o.stage==="Done"?"disabled":"")+' onclick="setWaiting('+i+')">⏳ Waiting</button>'
 +(hasAccOpt?'<button id="askBtn-'+i+'" class="codebtn '+(o.codeRequested==="yes"&&!o.gmailCode?"active":"")+'" '+(o.gmailCode||o.status==="Rejected"?"disabled":"")+' onclick="askCode('+i+')">📩 Code</button>':"")
-+'</div><div id="cfMsg-'+i+'" style="margin:4px 0;font-weight:800"></div><div id="askMsg-'+i+'" style="font-weight:800;margin:4px 0"></div>';
-optHtml+=(hasAccOpt?'<small>📩 Code dabao to buyer ko Enter the Code wala khana nazar aayega.</small><br>':'<small>📱 App order hai — is par Code wala option nahi hota, sirf Confirm / Waiting.</small><br>');
++'</div>'
++(hasAccOpt?'<button id="createBtn-'+i+'" class="createbtn '+(o.createAccountRequested==="yes"?"active":"")+'" '+(o.status==="Rejected"||o.stage==="Done"?"disabled":"")+' onclick="createAccount('+i+')">🎵 Create Account'+(cats.indexOf("usa")>-1?" (USA)":cats.indexOf("uk")>-1?" (UK)":"")+'</button>':"")
++'<div id="cfMsg-'+i+'" style="margin:4px 0;font-weight:800"></div><div id="askMsg-'+i+'" style="font-weight:800;margin:4px 0"></div>';
+optHtml+=(hasAccOpt?'<small>🎵 <b>Create Account</b> dabao to Muse khud account banana shuru karega aur buyer se code bhi khud mangega (Enter the Code). 📩 Code alag se bhi daba sakte ho.</small><br>':'<small>📱 App order hai — is par Code/Create Account nahi hota, sirf Confirm Payment / Waiting.</small><br>');
 optHtml+=cfChatHTML(o,i);
 var h='<div class="card"><span class="badge">'+typeLabel(o)+'</span> <b style="font-size:20px">'+esc(o.code)+'</b> • <span class="st">'+esc(o.status)+'</span>'+optHtml+'<br>'+
 esc(o.items.map(function(x){return x.title+" — "+x.price}).join(" + "))+'<br>Amount: <b style="color:#f5c542;font-size:19px">'+esc(o.amount)+'</b>'+
 '<br>Buyer: '+esc(o.name)+' • '+esc(o.phone)+(o.gmail?'<br>📧 Buyer Gmail: <b style="color:#f5c542;font-size:18px">'+esc(o.gmail)+'</b> <button class="copy" onclick="copyTxt(\''+esc(o.gmail)+'\',this)">📋 Copy Gmail</button>':'')+(o.gmailCode?'<br>🔑 <b>Code aa gaya:</b><br><span class="bigcode">'+esc(o.gmailCode)+'</span> <button class="copy" onclick="copyTxt(\''+esc(o.gmailCode)+'\',this)">📋 Copy Code</button>':'<br>🔑 Gmail code: abhi nahi aaya'+(o.codeRequested==="yes"?' <b style="color:#f5c542">(code manga gaya hai — buyer ke bhejne ka intezaar)</b>':''))+'<br><small>'+esc(new Date(o.time).toLocaleString())+'</small>'+
 (o.shot?'<br><b>📸 Payment screenshot:</b><br><img class="shot" src="'+o.shot+'">':'<br>⚠️ Screenshot nahi hai');
-if(cats.indexOf("usa")>-1){h+='<div class="note">🇺🇸 <b>USA account:</b> Muse will create the USA TikTok account himself on buyer Gmail <b>'+esc(o.gmail||"")+'</b>.<br>1) Pehle <b>Confirm</b> dabao — account banana shuru.<br>2) Jab TikTok code mange, upar <b>Code</b> dabao — buyer ko uske order status mein <b>Enter the Code</b> wala khana nazar aayega, woh Gmail par aaya code wahan likh kar bhejega, code yahan upar bara nazar aayega.</div>';
+if(cats.indexOf("usa")>-1){h+='<div class="note">🇺🇸 <b>USA account:</b> Muse will create the USA TikTok account himself on buyer Gmail <b>'+esc(o.gmail||"")+'</b>.<br>1) <b>Confirm Payment</b> dabao.<br>2) Phir <b>Create Account (USA)</b> dabao — Muse khud account banana shuru karega aur code bhi khud mangega, buyer ko <b>Enter the Code</b> nazar aayega. Aap ko kuch aur nahi karna.</div>';
 }
 if(cats.indexOf("uk")>-1){h+='<div class="alert">🇬🇧 <b>HAMZA KO BATAO: UK ACCOUNT HAI!</b><br>Gmail + code Hamza ko do — UK account Hamza khud confirm karega.<br>Buyer Gmail: <b>'+esc(o.gmail||"")+'</b>'+(o.gmail?' <button class="copy" onclick="copyTxt(\''+esc(o.gmail)+'\',this)">📋 Copy Gmail</button>':'')+'<br>Code: '+(o.gmailCode?'<span class="bigcode">'+esc(o.gmailCode)+'</span> <button class="copy" onclick="copyTxt(\''+esc(o.gmailCode)+'\',this)">📋 Copy Code</button>':'<b>abhi nahi aaya</b>'+(o.codeRequested==="yes"?' (code manga gaya hai)':''))+'</div>';
 }
@@ -131,6 +136,24 @@ if(msg)msg.innerHTML='<span style="color:#fca5a5">⚠️ Code ka message NAHI ga
 alert("⚠️ Code ka message nahi gaya. Dobara try karo.");return}
 o.codeRequested="yes";o.codeRequestedAt=new Date().toISOString();storeOrders(os);render();
 alert("📩 Ho gaya! Buyer ko uske order code "+o.code+" par \"Enter the Code\" wala khana nazar aayega. Woh code bhejega to yahan Refresh dabane par bara nazar aayega.")}
+async function createAccount(i){var os=orders(),o=os[i];
+var btn=document.getElementById("createBtn-"+i),msg=document.getElementById("cfMsg-"+i);
+if(btn)btn.disabled=true;if(msg)msg.textContent="⏳ Muse ko bata raha hoon — account banana shuru...";
+var ok=false,lastErr="";
+for(var t=0;t<3&&!ok;t++){try{
+var f=await fsGet("/apps/appseller-order-"+o.code);
+var fields={status:sf("Confirmed"),createAccountRequested:sf("yes"),accountDelivery:sf(o.accountDelivery||"Your TikTok account is being made on your Gmail. Keep checking this order code."),versionCount:intf((f.versionCount||1)+1),updatedAt:sf(new Date().toISOString())};
+var mask=["status","createAccountRequested","accountDelivery","versionCount","updatedAt"];
+if(!f.gmailCode){fields.codeRequested=sf("yes");fields.codeRequestedAt=sf(new Date().toISOString());mask.push("codeRequested","codeRequestedAt")}
+await fsPatch("/apps/appseller-order-"+o.code,fields,mask);
+var v=await fsGet("/apps/appseller-order-"+o.code);
+ok=(v.createAccountRequested==="yes"&&v.status==="Confirmed"&&(v.gmailCode||v.codeRequested==="yes"));if(!ok)lastErr="verify";
+}catch(e){lastErr=e.message;await new Promise(function(r){setTimeout(r,700*(t+1))})}}
+if(!ok){if(btn)btn.disabled=false;
+if(msg)msg.innerHTML='<span style="color:#fca5a5">⚠️ Create Account save NAHI hua ('+esc(lastErr)+'). Dobara dabao.</span>';
+alert("⚠️ Create Account save nahi hua. Dobara try karo.");return}
+o.status="Confirmed";o.createAccountRequested="yes";if(!o.gmailCode)o.codeRequested="yes";storeOrders(os);render();
+alert("🎵 Ho gaya! Muse khud account banana shuru karega aur buyer se code khud mangega. Aap ko kuch nahi karna.")}
 async function setStage(i,stage){var os=orders(),o=os[i];var accEl=document.getElementById("accDel-"+i);var accNote=accEl?accEl.value.trim():(o.accountDelivery||"");var msg=document.getElementById("stMsg-"+i);if(msg)msg.textContent="⏳ Save ho raha hai...";var ok=false,lastErr="";
 for(var t=0;t<3&&!ok;t++){try{var f=await fsGet("/apps/appseller-order-"+o.code);
 await fsPatch("/apps/appseller-order-"+o.code,{stage:sf(stage),status:sf("Confirmed"),accountDelivery:sf(accNote||o.accountDelivery||""),versionCount:intf((f.versionCount||1)+1),updatedAt:sf(new Date().toISOString())},["stage","status","accountDelivery","versionCount","updatedAt"]);
@@ -146,6 +169,7 @@ for(var t=0;t<3&&!ok;t++){try{
 var f=await fsGet("/apps/appseller-order-"+o.code);
 var fields={status:sf("Waiting"),versionCount:intf((f.versionCount||1)+1),updatedAt:sf(new Date().toISOString())};
 var mask=["status","versionCount","updatedAt"];
+fields.createAccountRequested=sf("");mask.push("createAccountRequested");
 if(!o.gmailCode){fields.codeRequested=sf("");fields.codeRequestedAt=sf("");mask.push("codeRequested","codeRequestedAt")}
 await fsPatch("/apps/appseller-order-"+o.code,fields,mask);
 var v=await fsGet("/apps/appseller-order-"+o.code);
@@ -154,7 +178,7 @@ ok=(v.status==="Waiting");if(!ok)lastErr="verify";
 if(!ok){if(btn)btn.disabled=false;
 if(msg)msg.innerHTML='<span style="color:#fca5a5">⚠️ Waiting save NAHI hua ('+esc(lastErr)+'). Internet check karke dobara Waiting dabao.</span>';
 alert("⚠️ Waiting save nahi hua. Dobara try karo.");return}
-o.status="Waiting";if(!o.gmailCode)o.codeRequested="";storeOrders(os);render();
+o.status="Waiting";o.createAccountRequested="";if(!o.gmailCode)o.codeRequested="";storeOrders(os);render();
 alert("⏳ Waiting lag gaya! Buyer ko bara WAITING animation aur Urdu tasalli wala message nazar aa raha hai.")}
 async function setOrder(i,st){var os=orders(),o=os[i];
 var accEl=document.getElementById("accDel-"+i);
@@ -170,7 +194,7 @@ for(var t=0;t<3&&!ok;t++){try{
 var f=await fsGet("/apps/appseller-order-"+o.code);
 var fields={status:sf(st),delivery:sf(delivery),appDelivery:sf(""),accountDelivery:sf(accNote),versionCount:intf((f.versionCount||1)+1),updatedAt:sf(new Date().toISOString())};
 var mask=["status","delivery","appDelivery","accountDelivery","versionCount","updatedAt"];
-if(st==="Confirmed"&&hasAccount&&!o.gmailCode){fields.codeRequested=sf("yes");fields.codeRequestedAt=sf(new Date().toISOString());mask.push("codeRequested","codeRequestedAt")}
+if(st==="Confirmed"&&hasAccount){fields.createAccountRequested=sf("yes");mask.push("createAccountRequested");if(!o.gmailCode){fields.codeRequested=sf("yes");fields.codeRequestedAt=sf(new Date().toISOString());mask.push("codeRequested","codeRequestedAt")}}
 await fsPatch("/apps/appseller-order-"+o.code,fields,mask);
 var v=await fsGet("/apps/appseller-order-"+o.code);
 ok=(v.status===st);if(!ok)lastErr="verify";
@@ -178,7 +202,7 @@ ok=(v.status===st);if(!ok)lastErr="verify";
 if(!ok){if(cf)cf.disabled=false;if(rj)rj.disabled=false;if(wt)wt.disabled=false;
 if(msg)msg.innerHTML='<span style="color:#fca5a5">⚠️ Confirm save NAHI hua ('+esc(lastErr)+'). Internet check karke dobara Confirm dabao.</span>';
 alert("⚠️ Confirm save nahi hua. Dobara try karo.");return}
-o.status=st;o.delivery=delivery;o.accountDelivery=accNote;o.appDelivery="";if(st==="Confirmed"&&hasAccount&&!o.gmailCode)o.codeRequested="yes";
+o.status=st;o.delivery=delivery;o.accountDelivery=accNote;o.appDelivery="";if(st==="Confirmed"&&hasAccount){o.createAccountRequested="yes";if(!o.gmailCode)o.codeRequested="yes"}
 storeOrders(os);render();
-alert(st==="Confirmed"?"✅ Confirm ho gaya! Buyer apne order code "+o.code+" se app download kar sakta hai.":"Order reject ho gaya.")}
+alert(st==="Confirmed"?(hasAccount?"✅ Confirm Payment ho gaya! Muse khud account banana shuru karega aur code khud mangega.":"✅ Confirm Payment ho gaya! Buyer app download kar sakta hai."):"Order reject ho gaya.")}
 </script></body></html>
