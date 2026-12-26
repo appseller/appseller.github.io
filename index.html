@@ -129,6 +129,15 @@ var cloudSettings=null;
 function settings(){if(cloudSettings)return cloudSettings;try{return JSON.parse(localStorage.getItem("appseller_settings"))||{}}catch(e){return{}}}
 function orders(){try{return JSON.parse(localStorage.getItem("appseller_orders"))||[]}catch(e){return[]}}
 
+/* Download service worker: tap Download -> Chrome apna download khud shuru karta hai (jaise pehli website/AppLo par hota tha), website par koi speed/timer box nahi. */
+var _dlSW=null;
+if("serviceWorker" in navigator){navigator.serviceWorker.register("dl-sw.js").then(function(r){_dlSW=r}).catch(function(){})}
+async function dlSWReady(){if(!("serviceWorker" in navigator))return false;
+try{var r=_dlSW||await navigator.serviceWorker.register("dl-sw.js");_dlSW=r;
+await navigator.serviceWorker.ready;
+if(navigator.serviceWorker.controller)return true;
+await new Promise(function(res){var to=setTimeout(res,2500);navigator.serviceWorker.addEventListener("controllerchange",function(){clearTimeout(to);res()},{once:true})});
+return !!navigator.serviceWorker.controller}catch(e){return false}}
 var FS="https://firestore.googleapis.com/v1/projects/applo-hamza786/databases/(default)/documents";
 function fsVal(v){if(v==null)return"";if(v.stringValue!==undefined)return v.stringValue;if(v.integerValue!==undefined)return parseInt(v.integerValue,10);if(v.booleanValue!==undefined)return v.booleanValue;return""}
 function fsFields(d){var o={},f=(d&&d.fields)||{};for(var k in f)o[k]=fsVal(f[k]);return o}
@@ -250,37 +259,38 @@ if(hit)return hit.id;
 return "appseller-"+slugify(i.title)}
 function b64ToBytes(b64){var bin=atob(b64),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
 async function downloadApk(listingId,title,btn){
-var msg=btn.parentNode.querySelector("div");btn.disabled=true;var oldTxt=btn.textContent;
+var msg=btn.parentNode.querySelector("div");
 try{
-msg.innerHTML="⏳ App ki maloomat aa rahi hai...";
 var doc=null;try{doc=await fsGet("/apps/"+listingId)}catch(e){}
 if(!doc||!doc.chunks)throw new Error("incomplete");
-var total=parseInt(doc.chunks,10),sizeMB=doc.size?(parseInt(doc.size,10)/1048576):0;
-var parts=new Array(total),done=0,next=0,bytes=0,t0=Date.now();
-msg.innerHTML='<b>⬇️ Download shuru — '+(sizeMB?sizeMB.toFixed(0)+" MB ki app hai, ":"")+'page band na karo</b><div style="background:#00000055;border-radius:999px;height:22px;margin:10px 0;overflow:hidden"><div id="dlBar" style="background:linear-gradient(90deg,#22c55e,#f5c542);height:100%;width:0%"></div></div><div id="dlInfo">0%</div>';
-var bar=document.getElementById("dlBar"),info=document.getElementById("dlInfo");
+var fileName=doc.fileName||(title+".apk");
+if(await dlSWReady()){
+/* Chrome ka apna download: tap karte hi Chrome download bar/notification mein shuru ho jata hai */
+var a=document.createElement("a");
+a.href="dl-download?id="+encodeURIComponent(listingId)+"&name="+encodeURIComponent(fileName);
+a.download=fileName;document.body.appendChild(a);a.click();a.remove();
+msg.innerHTML="⬇️ <b>Download Chrome mein shuru ho gaya hai</b> — upar Chrome ki download wali patti/notification mein dekho. Poora ho jaye to Downloads mein ja kar APK install kar lo.";
+btn.textContent="⬇️ Dobara Download Karo";return}
+/* Fallback (purana browser): bina speed/timer dikhaye file bana kar de do */
+btn.disabled=true;msg.innerHTML="⬇️ <b>Download ho raha hai...</b> page band na karo.";
+var total=parseInt(doc.chunks,10),parts=new Array(total),next=0;
 async function worker(){while(next<total){var idx=next++;
-var ch=null;for(var t=0;t<6&&!ch;t++){try{ch=await fsGet("/apps/"+listingId+"/chunks/"+idx)}catch(e){if(t===5)throw e;await new Promise(function(r){setTimeout(r,500*(t+1)+Math.random()*400)})}}
-parts[idx]=b64ToBytes(ch.data);done++;bytes+=parts[idx].length;
-var secs=Math.max(0.1,(Date.now()-t0)/1000),mbps=bytes/1048576/secs;
-var eta=done>0?Math.ceil((total-done)/(done/secs)):0;
-var pct=Math.round(done*100/total);
-if(bar)bar.style.width=pct+"%";
-if(info)info.innerHTML="<b>"+pct+"%</b> — "+(bytes/1048576).toFixed(0)+(sizeMB?"/"+sizeMB.toFixed(0):"")+" MB • "+mbps.toFixed(1)+" MB/s • takreeban "+(eta>=60?Math.ceil(eta/60)+" minute":eta+" second")+" baqi — page band na karo, download chal raha hai"}}
+var ch=null;for(var tt=0;tt<6&&!ch;tt++){try{ch=await fsGet("/apps/"+listingId+"/chunks/"+idx)}catch(e){if(tt===5)throw e;await new Promise(function(r){setTimeout(r,500*(tt+1)+Math.random()*400)})}}
+parts[idx]=b64ToBytes(ch.data)}}
 var ws=[];for(var w=0;w<Math.min(16,total);w++)ws.push(worker());
 await Promise.all(ws);
 var blob=new Blob(parts,{type:"application/vnd.android.package-archive"});
 if(doc.size&&blob.size!==parseInt(doc.size,10))throw new Error("size");
-var a=document.createElement("a");a.href=URL.createObjectURL(blob);
-a.download=doc.fileName||(title+".apk");document.body.appendChild(a);a.click();a.remove();
-setTimeout(function(){URL.revokeObjectURL(a.href)},120000);
-msg.innerHTML="✅ <b>Download ho gaya!</b> ("+Math.round((Date.now()-t0)/1000)+" second lage) Downloads mein ja kar APK install kar lo.";
+var a2=document.createElement("a");a2.href=URL.createObjectURL(blob);
+a2.download=fileName;document.body.appendChild(a2);a2.click();a2.remove();
+setTimeout(function(){URL.revokeObjectURL(a2.href)},120000);
+msg.innerHTML="✅ <b>Download ho gaya!</b> Downloads mein ja kar APK install kar lo.";
 btn.textContent="⬇️ Dobara Download Karo";btn.disabled=false;
 }catch(e){
 btn.disabled=false;btn.textContent="⬇️ Dobara Download Karo (Retry)";
 msg.innerHTML=(e.message==="incomplete")
 ?'<span dir="rtl" lang="ur" style="font-size:18px">یہ ایپ ابھی مکمل اپ لوڈ نہیں ہوئی، اس لیے ڈاؤن لوڈ نہیں ہو سکتی۔ واٹس ایپ پر بیچنے والے کو بتائیں۔</span><br><a href="https://wa.me/923717517376" target="_blank" rel="noopener" style="color:#f5c542;font-weight:900">💬 WhatsApp: +92 371 7517376</a>'
-:"⚠️ Download ruk gaya (internet slow/band). Upar <b>Dobara Download</b> dabao — tez speed se phir shuru ho jayega. Wi-Fi par zyada tez hoga."}}
+:"⚠️ Download ruk gaya (internet slow/band). Upar <b>Dobara Download</b> dabao, Chrome mein phir shuru ho jayega. Wi-Fi par zyada tez hoga."}}
 
 function parseChat(s){try{var a=JSON.parse(s||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}}
 function chatBoxHTML(o){var msgs=parseChat(o.chat);var last=msgs[msgs.length-1];
