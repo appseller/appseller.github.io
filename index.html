@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Buy USA TikTok Account Rs 100 & UK TikTok Account Rs 150 in Pakistan | AppSeller — Buy Apps with Easypaisa / JazzCash</title>
 <meta name="description" content="Buy USA TikTok account in Pakistan for Rs 100 and UK TikTok account for Rs 150. Buy apps in Pakistan and pay easily with Easypaisa or JazzCash. Send payment screenshot, confirm your order, and get your app or TikTok account delivered.">
 <meta name="keywords" content="buy USA TikTok account Pakistan, USA TikTok account Rs 100, buy UK TikTok account Pakistan, UK TikTok account Rs 150, TikTok account for sale Pakistan, buy apps Pakistan, app selling Pakistan, Easypaisa, JazzCash, AppSeller">
@@ -105,7 +105,6 @@ footer{text-align:center;padding:24px;color:#9fc7ab;font-size:13px}footer a{colo
 <footer>AppSeller • Safe deal, direct contact • <a href="appseller-mobile.apk" download>📲 AppSeller App</a> • <a href="admin.html">Admin</a></footer>
 <script>
 var SEED=[
-{id:"s1",cat:"app",title:"Amazing Facts Quiz App",price:"Ask Price",desc:"500 questions, Hindi/Urdu voiceover, Islam questions, daily 20 new questions, realistic pictures.",img:"logo.png"},
 {id:"s2",cat:"usa",title:"USA TikTok Account",price:"Rs 100",desc:"USA TikTok account — Rs 100 fixed. Pay, send screenshot + your new Gmail. Code will come on your Gmail.",img:"logo.png"},
 {id:"s3",cat:"uk",title:"UK TikTok Account",price:"Rs 150",desc:"UK TikTok account — Rs 150 fixed. Pay, send screenshot + your new Gmail. Code will come on your Gmail.",img:"logo.png"}];
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -120,7 +119,7 @@ function fsVal(v){if(v==null)return"";if(v.stringValue!==undefined)return v.stri
 function fsFields(d){var o={},f=(d&&d.fields)||{};for(var k in f)o[k]=fsVal(f[k]);return o}
 function sf(s){return{stringValue:String(s==null?"":s)}}
 function intf(n){return{integerValue:String(parseInt(n,10)||0)}}
-async function fsGet(path){var r=await fetch(FS+path);if(!r.ok)throw new Error("get "+r.status);return fsFields(await r.json())}
+async function fsGet(path){var r=await fetch(FS+path,{cache:"no-store"});if(!r.ok)throw new Error("get "+r.status);return fsFields(await r.json())}
 async function fsPatch(path,fields,mask){var q=mask?"?"+mask.map(function(m){return"updateMask.fieldPaths="+encodeURIComponent(m)}).join("&"):"";
 var r=await fetch(FS+path+q,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields:fields})});
 if(!r.ok)throw new Error("save "+r.status);return fsFields(await r.json())}
@@ -129,11 +128,11 @@ if(!r.ok)throw new Error("create "+r.status);return fsFields(await r.json())}
 function num(p){var n=parseFloat(String(p).replace(/[^0-9.]/g,""));return isNaN(n)?null:n}
 var mode="app",selApp=null,selAcc=null,order=null,shotData="";
 function home(){homeEl();function homeEl(){document.getElementById("home").classList.remove("hide");document.getElementById("listView").classList.add("hide");document.getElementById("payView").classList.add("hide")}scrollTo(0,0)}
-function card(i,btn){var top=i.cat==="app"?'<img src="'+esc(i.img)+'">':'<div class="tt"><svg viewBox="0 0 100 100" aria-label="TikTok logo"><g fill="none" stroke-linecap="round"><path d="M62 12v46a16 16 0 1 1-12-15" stroke="#25f4ee" stroke-width="11" transform="translate(-3,2)"/><path d="M62 12v46a16 16 0 1 1-12-15" stroke="#fe2c55" stroke-width="11" transform="translate(3,-2)"/><path d="M62 12v46a16 16 0 1 1-12-15" stroke="#fff" stroke-width="11"/><path d="M62 12c2 12 10 20 24 22" stroke="#fff" stroke-width="11"/></g></svg><div class="ttl"><span>Tik</span><b>Tok</b> Account</div><div>'+(i.cat==="usa"?"🇺🇸 USA":"🇬🇧 UK")+'</div></div>';return '<article class="card" id="c-'+i.id+'">'+top+'<div class="b"><span class="badge">'+(i.cat==="app"?"APP FOR SALE":i.cat==="usa"?"USA TIKTOK ACCOUNT":"UK TIKTOK ACCOUNT")+'</span><h3>'+esc(i.title)+'</h3><p>'+esc(i.desc)+'</p><div class="price">'+esc(i.price)+'</div>'+btn+'</div></article>'}
+function card(i,btn){var top=i.cat==="app"?'<img src="'+esc(i.img)+'">':'<div class="tt"><svg viewBox="0 0 100 100" aria-label="TikTok logo"><g fill="none" stroke-linecap="round"><path d="M62 12v46a16 16 0 1 1-12-15" stroke="#25f4ee" stroke-width="11" transform="translate(-3,2)"/><path d="M62 12v46a16 16 0 1 1-12-15" stroke="#fe2c55" stroke-width="11" transform="translate(3,-2)"/><path d="M62 12v46a16 16 0 1 1-12-15" stroke="#fff" stroke-width="11"/><path d="M62 12c2 12 10 20 24 22" stroke="#fff" stroke-width="11"/></g></svg><div class="ttl"><span>Tik</span><b>Tok</b> Account</div><div>'+(i.cat==="usa"?"🇺🇸 USA":"🇬🇧 UK")+'</div></div>';return '<article class="card" id="c-'+i.id+'">'+top+'<div class="b"><span class="badge">'+(i.cat==="app"?"APP FOR SALE":i.cat==="usa"?"USA TIKTOK ACCOUNT":"UK TIKTOK ACCOUNT")+'</span><h3>'+esc(i.title)+'</h3><p>'+esc(i.desc)+'</p><div class="price">'+esc(i.price)+'</div>'+(i.cat==="app"&&i.size?'<p><b>Size: '+(i.size/1048576).toFixed(0)+' MB</b> — confirm ke baad download hoga, bari app ko time lagega</p>':"")+(i.cat==="app"&&!i.chunks?'<p style="color:#fca5a5;font-weight:900">⚠️ Ye app abhi ready nahi — upload complete nahi hua</p>':"")+btn+'</div></article>'}
 function show(m){mode=m;selApp=selAcc=null;document.getElementById("home").classList.add("hide");document.getElementById("payView").classList.add("hide");document.getElementById("listView").classList.remove("hide");
 var g=document.getElementById("grid"),bb=document.getElementById("bothBox");bb.innerHTML="";
 if(m==="app"){listTitle.textContent="📱 App Selling";var l=items().filter(function(i){return i.cat==="app"});
-g.innerHTML=l.length?l.map(function(i){return card(i,'<button class="buy" onclick="pay([\''+i.id+'\'])">🛒 Buy This App</button>')}).join(""):'<div class="empty">No apps yet.</div>'}
+g.innerHTML=l.length?l.map(function(i){return card(i,i.chunks?'<button class="buy" onclick="pay([\''+i.id+'\'])">🛒 Buy This App</button>':'<button class="buy" disabled style="opacity:.5">⏳ App Ready Nahi — Upload Baqi Hai</button>')}).join(""):'<div class="empty">No apps yet.</div>'}
 else if(m==="account"){listTitle.textContent="🎵 Account Selling — USA / UK TikTok";
 bb.innerHTML='<div class="status"><b>How it works:</b><br>1) USA account <b>Rs 100</b> • UK account <b>Rs 150</b> (fixed price).<br>2) Pay on Easypaisa / JazzCash and upload the payment screenshot.<br>3) Make a <b>NEW Gmail</b> and write it in the order form.<br>4) After payment confirmation, when your TikTok ID is being created, TikTok will ask for a confirmation code on your Gmail — enter that confirmation code in "Check your order".<br>5) Your TikTok account will be made on your Gmail and delivered.</div>';
 var l=items().filter(function(i){return i.cat!=="app"});
@@ -141,7 +140,7 @@ g.innerHTML=l.length?l.map(function(i){return card(i,'<button class="buy" onclic
 else{listTitle.textContent="📱+🎵 Both Selling — App + Account";
 bb.innerHTML='<div class="status"><b>Step 1:</b> select one app &nbsp; <b>Step 2:</b> select one account &nbsp; <b>Step 3:</b> pay total together. Account prices fixed: USA Rs 100, UK Rs 150. For the account, write your NEW Gmail in the payment form; a code will come on that Gmail.<div id="bothTotal" style="margin-top:10px"></div></div>';
 var apps=items().filter(function(i){return i.cat==="app"}),accs=items().filter(function(i){return i.cat!=="app"});
-g.innerHTML=apps.map(function(i){return card(i,'<button class="buy" onclick="pick(\'app\',\''+i.id+'\')">Select App</button>')}).join("")+accs.map(function(i){return card(i,'<button class="buy" onclick="pick(\'acc\',\''+i.id+'\')">Select Account</button>')}).join("");
+g.innerHTML=apps.map(function(i){return card(i,i.chunks?'<button class="buy" onclick="pick(\'app\',\''+i.id+'\')">Select App</button>':'<button class="buy" disabled style="opacity:.5">⏳ App Ready Nahi</button>')}).join("")+accs.map(function(i){return card(i,'<button class="buy" onclick="pick(\'acc\',\''+i.id+'\')">Select Account</button>')}).join("");
 bothUpdate()}
 scrollTo(0,0)}
 function pick(t,id){if(t==="app")selApp=id;else selAcc=id;document.querySelectorAll(".card").forEach(function(c){c.classList.remove("sel")});
@@ -154,7 +153,7 @@ else e.innerHTML='<p style="color:#cfe8d6">Selected: '+(a?esc(a.title):"no app y
 function pay(ids){var sel=ids.map(function(id){return items().find(function(i){return i.id===id})}).filter(Boolean);
 var ns=sel.map(function(i){return num(i.price)});var total=ns.every(function(n){return n!==null})?("Rs "+ns.reduce(function(s,n){return s+n},0).toLocaleString()):"Ask Price";
 order={items:sel.map(function(i){return{title:i.title,cat:i.cat,price:i.price,id:i.id||"",listingId:(i.id&&String(i.id).indexOf("appseller-")===0)?i.id:"",package:i.package||"",fileName:i.fileName||""}}),amount:total,type:sel.length>1?"both":(sel[0].cat==="app"?"app":"account")};
-var st=settings();epNum.textContent=st.easypaisa||"Number will be added";jcNum.textContent=st.jazzcash||"Number will be added";
+var st=settings();epNum.textContent=st.easypaisa||"⚠️ Number abhi nahi dala";jcNum.textContent=st.jazzcash||"⚠️ Number abhi nahi dala";if(!st.easypaisa&&!st.jazzcash)payOut.innerHTML='<div class="status" style="border:2px solid #ef4444">⚠️ <b>Seller ne payment number abhi nahi dala.</b> Paisay bhejne se pehle upar WhatsApp number par seller se number le lo.</div>';
 payItem.innerHTML=sel.map(function(i){return '<p>• <b>'+esc(i.title)+'</b> — '+esc(i.price)+'</p>'}).join("");payAmt.textContent="Total: "+total;
 payOut.innerHTML="";shotData="";bShot.value="";bGmail.value="";
 document.getElementById("gmailBox").classList.toggle("hide",!sel.some(function(i){return i.cat!=="app"}));
@@ -163,7 +162,7 @@ document.getElementById("bShot").onchange=function(e){var f=e.target.files[0];if
 r.onload=function(){img.onload=function(){var c=document.createElement("canvas"),s=Math.min(1,700/img.width);c.width=img.width*s;c.height=img.height*s;
 c.getContext("2d").drawImage(img,0,0,c.width,c.height);shotData=c.toDataURL("image/jpeg",0.65);
 while(shotData.length>800000&&c.width>320){var c2=document.createElement("canvas");c2.width=Math.round(c.width*0.75);c2.height=Math.round(c.height*0.75);c2.getContext("2d").drawImage(c,0,0,c2.width,c2.height);c=c2;shotData=c.toDataURL("image/jpeg",0.55)}};img.src=r.result};r.readAsDataURL(f)};
-function waitingBoxHTML(){return '<div class="waitbox"><span class="hg">⏳</span><br><span class="wt">WAITING</span><span class="dots"><span>.</span><span>.</span><span>.</span></span><br><b style="font-size:18px">Payment check ho rahi hai — seller ke reply ka intezaar karein</b><div class="urdu" dir="rtl" lang="ur">ابھی تھوڑا وقت لگے گا، آپ سے جلد رابطہ کیا جائے گا۔ تسلی رکھیں، آپ کا آرڈر مل گیا ہے۔ اگر کوئی مسئلہ ہو تو WhatsApp پر بتا دیں۔</div><a class="wa" href="https://wa.me/923717517376?text=Assalamualaikum%2C%20mujhe%20AppSeller%20par%20problem%20hai" target="_blank" rel="noopener">💬 WhatsApp: +92 371 7517376</a><br><small>Ye page khula rakho — har 20 second mein khud check hota hai. Seller confirm kare ga to yahan khud nazar aa jayega.</small></div>'}
+function waitingBoxHTML(){return '<div class="waitbox"><span class="hg">⏳</span><br><span class="wt">WAITING</span><span class="dots"><span>.</span><span>.</span><span>.</span></span><br><b style="font-size:18px">Payment check ho rahi hai — seller ke reply ka intezaar karein</b><div class="urdu" dir="rtl" lang="ur">ابھی تھوڑا وقت لگے گا، آپ سے جلد رابطہ کیا جائے گا۔ تسلی رکھیں، آپ کا آرڈر مل گیا ہے۔ اگر کوئی مسئلہ ہو تو WhatsApp پر بتا دیں۔</div><a class="wa" href="https://wa.me/923717517376?text=Assalamualaikum%2C%20mujhe%20AppSeller%20par%20problem%20hai" target="_blank" rel="noopener">💬 WhatsApp: +92 371 7517376</a><br><small>Ye page khula rakho — har 5 second mein khud check hota hai. Seller confirm kare ga to yahan khud nazar aa jayega.</small></div>'}
 async function submitOrder(){if(!bName.value.trim()||!bPhone.value.trim())return alert("Name aur phone number likho");
 var needGmail=order.items.some(function(i){return i.cat!=="app"});
 if(needGmail&&!/^[^@\s]+@gmail\.com$/i.test(bGmail.value.trim()))return alert("Apni NEW Gmail sahi likho (example@gmail.com)");
@@ -210,7 +209,7 @@ else if(o.status!=="Rejected"&&(o.codeRequested==="yes"||o.status==="Confirmed")
 else if(o.status!=="Rejected"&&!isWaiting)h+='<br>🎵 Payment confirm hone ke baad, jab seller code mange ga to yahan <b>Enter the Code</b> wala khana nazar aayega. Apni Gmail ready rakho aur isi order code se check karte raho.'}
 codeOut.innerHTML=h+'</div>';
 clearTimeout(window._codePoll);
-if(((o.gmail&&o.stage!=="Done")||o.status==="Pending"||o.status==="Waiting")&&o.status!=="Rejected")window._codePoll=setTimeout(function(){var inp=document.getElementById("gmailCodeIn");if(inp&&inp.value.trim())return;checkOrder()},20000)}
+if(((o.gmail&&o.stage!=="Done")||o.status==="Pending"||o.status==="Waiting")&&o.status!=="Rejected")window._codePoll=setTimeout(function(){var inp=document.getElementById("gmailCodeIn");if(inp&&inp.value.trim())return;checkOrder()},5000)}
 
 function slugify(t){return String(t||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")}
 function resolveListingId(i){
@@ -223,28 +222,35 @@ function b64ToBytes(b64){var bin=atob(b64),u=new Uint8Array(bin.length);for(var 
 async function downloadApk(listingId,title,btn){
 var msg=btn.parentNode.querySelector("div");btn.disabled=true;var oldTxt=btn.textContent;
 try{
-msg.innerHTML="⏳ App download ho rahi hai, rukna nahi...";
+msg.innerHTML="⏳ App ki maloomat aa rahi hai...";
 var doc=null;try{doc=await fsGet("/apps/"+listingId)}catch(e){}
 if(!doc||!doc.chunks)throw new Error("incomplete");
-var total=parseInt(doc.chunks,10),parts=new Array(total),done=0,next=0;
+var total=parseInt(doc.chunks,10),sizeMB=doc.size?(parseInt(doc.size,10)/1048576):0;
+var parts=new Array(total),done=0,next=0,bytes=0,t0=Date.now();
+msg.innerHTML='<b>⬇️ Download shuru — '+(sizeMB?sizeMB.toFixed(0)+" MB ki app hai, ":"")+'page band na karo</b><div style="background:#00000055;border-radius:999px;height:22px;margin:10px 0;overflow:hidden"><div id="dlBar" style="background:linear-gradient(90deg,#22c55e,#f5c542);height:100%;width:0%"></div></div><div id="dlInfo">0%</div>';
+var bar=document.getElementById("dlBar"),info=document.getElementById("dlInfo");
 async function worker(){while(next<total){var idx=next++;
-var ch=null;for(var t=0;t<4&&!ch;t++){try{ch=await fsGet("/apps/"+listingId+"/chunks/"+idx)}catch(e){if(t===3)throw e;await new Promise(function(r){setTimeout(r,600*(t+1))})}}
-parts[idx]=b64ToBytes(ch.data);done++;
-msg.innerHTML="⬇️ Download "+Math.round(done*100/total)+"% ("+done+"/"+total+") — page band na karo"}}
-var ws=[];for(var w=0;w<Math.min(6,total);w++)ws.push(worker());
+var ch=null;for(var t=0;t<6&&!ch;t++){try{ch=await fsGet("/apps/"+listingId+"/chunks/"+idx)}catch(e){if(t===5)throw e;await new Promise(function(r){setTimeout(r,500*(t+1)+Math.random()*400)})}}
+parts[idx]=b64ToBytes(ch.data);done++;bytes+=parts[idx].length;
+var secs=Math.max(0.1,(Date.now()-t0)/1000),mbps=bytes/1048576/secs;
+var eta=done>0?Math.ceil((total-done)/(done/secs)):0;
+var pct=Math.round(done*100/total);
+if(bar)bar.style.width=pct+"%";
+if(info)info.innerHTML="<b>"+pct+"%</b> — "+(bytes/1048576).toFixed(0)+(sizeMB?"/"+sizeMB.toFixed(0):"")+" MB • "+mbps.toFixed(1)+" MB/s • takreeban "+(eta>=60?Math.ceil(eta/60)+" minute":eta+" second")+" baqi — page band na karo, download chal raha hai"}}
+var ws=[];for(var w=0;w<Math.min(16,total);w++)ws.push(worker());
 await Promise.all(ws);
 var blob=new Blob(parts,{type:"application/vnd.android.package-archive"});
 if(doc.size&&blob.size!==parseInt(doc.size,10))throw new Error("size");
 var a=document.createElement("a");a.href=URL.createObjectURL(blob);
 a.download=doc.fileName||(title+".apk");document.body.appendChild(a);a.click();a.remove();
-setTimeout(function(){URL.revokeObjectURL(a.href)},60000);
-msg.innerHTML="✅ <b>Download ho gaya!</b> Downloads mein ja kar APK install kar lo.";
+setTimeout(function(){URL.revokeObjectURL(a.href)},120000);
+msg.innerHTML="✅ <b>Download ho gaya!</b> ("+Math.round((Date.now()-t0)/1000)+" second lage) Downloads mein ja kar APK install kar lo.";
 btn.textContent="⬇️ Dobara Download Karo";btn.disabled=false;
 }catch(e){
-btn.disabled=false;btn.textContent=oldTxt;
+btn.disabled=false;btn.textContent="⬇️ Dobara Download Karo (Retry)";
 msg.innerHTML=(e.message==="incomplete")
-?"⚠️ App abhi seller ki taraf se complete upload nahi hui. Thodi der baad isi order code se dobara check karo, ya upar WhatsApp number par seller ko bata do."
-:"⚠️ Download ruk gaya (internet). Dobara button dabao, phir se ho jayega."}}
+?'<span dir="rtl" lang="ur" style="font-size:18px">یہ ایپ ابھی مکمل اپ لوڈ نہیں ہوئی، اس لیے ڈاؤن لوڈ نہیں ہو سکتی۔ واٹس ایپ پر بیچنے والے کو بتائیں۔</span><br><a href="https://wa.me/923717517376" target="_blank" rel="noopener" style="color:#f5c542;font-weight:900">💬 WhatsApp: +92 371 7517376</a>'
+:"⚠️ Download ruk gaya (internet slow/band). Upar <b>Dobara Download</b> dabao — tez speed se phir shuru ho jayega. Wi-Fi par zyada tez hoga."}}
 async function saveGmailCode(code){var v=document.getElementById("gmailCodeIn").value.trim();if(!v)return alert("Code likho — Enter the Code");
 var msg=document.getElementById("codeMsg");if(msg)msg.textContent="⏳ Code bhej raha hoon...";
 var ok=false;
@@ -264,8 +270,8 @@ async function fetchRemote(){try{
 var r=await fetch(FS+":runQuery",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({structuredQuery:{from:[{collectionId:"apps"}],where:{fieldFilter:{field:{fieldPath:"category"},op:"EQUAL",value:{stringValue:"AppSeller"}}},limit:200}})});
 var rows=await r.json();
 var remote=rows.filter(function(x){return x.document}).map(function(x){var d=x.document,f=d.fields||{};var g=function(k){return f[k]&&f[k].stringValue||""};
-return{id:d.name.split("/").pop(),cat:"app",title:g("name"),price:g("price")||"Ask Price",desc:g("description")||("Version "+g("version")),img:g("iconData")||"logo.png",version:g("version"),package:g("package"),fileName:g("fileName"),chunks:(f.chunks&&f.chunks.integerValue)||""}});
+return{id:d.name.split("/").pop(),cat:"app",title:g("name"),price:g("price")||"Ask Price",desc:g("description")||("Version "+g("version")),img:g("iconData")||"logo.png",version:g("version"),package:g("package"),fileName:g("fileName"),chunks:(f.chunks&&f.chunks.integerValue)||"",size:parseInt((f.size&&f.size.integerValue)||"0",10)}});
 if(remote.length){var local=items().filter(function(i){return i.cat!=="app"||!remote.some(function(x){return x.id===i.id||(x.package&&x.package===i.package)||slugify(x.title)===slugify(i.title)})});
-localStorage.setItem("appseller_items",JSON.stringify(remote.concat(local)));}}catch(e){}}
+localStorage.setItem("appseller_items",JSON.stringify(remote.concat(local)));if(!document.getElementById("listView").classList.contains("hide"))show(mode);}}catch(e){}}
 fetchRemote();
 </script></body></html>

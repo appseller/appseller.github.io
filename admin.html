@@ -1,5 +1,5 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><link rel="icon" href="logo.png"><title>AppSeller Admin</title>
-<style>*{box-sizing:border-box;font-family:system-ui}body{background:#07130d;color:#fff;padding:18px;max-width:700px;margin:auto;text-align:center}h1{color:#f5c542}input{width:100%;padding:14px;margin:7px 0;border-radius:12px;border:1px solid #d4af3766;background:#ffffff14;color:#fff;font-size:17px}button{background:linear-gradient(135deg,#22c55e,#b45309);color:#fff;border:0;padding:15px 24px;border-radius:14px;font-weight:900;font-size:17px;cursor:pointer;margin:8px 4px}.del{background:linear-gradient(135deg,#ef4444,#991b1b);padding:10px 16px;font-size:15px}.card{background:#ffffff10;border:1px solid #d4af3744;border-radius:16px;padding:14px;margin:12px 0;text-align:left;display:flex;gap:12px;align-items:center}.card img{width:64px;height:64px;border-radius:14px;object-fit:cover}a{color:#f5c542;font-weight:800}.box{border:2px dashed #22c55e;background:#22c55e18;border-radius:18px;padding:20px;margin:16px 0}.pricebox{border:2px solid #f5c542;background:#f5c54222;border-radius:16px;padding:14px;margin:14px 0}.small{font-size:14px;opacity:.9}details{margin:18px 0;text-align:left}summary{cursor:pointer;font-weight:800;color:#f5c542}</style></head><body>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><link rel="icon" href="logo.png"><title>AppSeller Admin</title>
+<style>*{box-sizing:border-box;font-family:system-ui}body{background:#07130d;color:#fff;padding:18px;max-width:700px;margin:auto;text-align:center}h1{color:#f5c542}input{width:100%;padding:14px;margin:7px 0;border-radius:12px;border:1px solid #d4af3766;background:#ffffff14;color:#fff;font-size:17px}button{background:linear-gradient(135deg,#22c55e,#b45309);color:#fff;border:0;padding:15px 24px;border-radius:14px;font-weight:900;font-size:17px;cursor:pointer;margin:8px 4px}.del{background:linear-gradient(135deg,#ef4444,#991b1b);padding:10px 16px;font-size:15px}.card{background:#ffffff10;border:1px solid #d4af3744;border-radius:16px;padding:14px;margin:12px 0;text-align:left;display:flex;gap:12px;align-items:center}.card img{width:64px;height:64px;border-radius:14px;object-fit:cover}a{color:#f5c542;font-weight:800}.box{border:2px dashed #22c55e;background:#22c55e18;border-radius:18px;padding:20px;margin:16px 0}.pricebox{border:2px solid #f5c542;background:#f5c54222;border-radius:16px;padding:14px;margin:14px 0}.small{font-size:14px;opacity:.9}.optrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:12px 0}.optrow button{width:100%;margin:0;padding:18px 8px;font-size:20px;border-radius:16px}.waitbtn{background:linear-gradient(135deg,#f59e0b,#b45309)}.codebtn{background:linear-gradient(135deg,#2563eb,#1d4ed8)}.optrow button.active{outline:4px solid #fff;box-shadow:0 0 0 6px #f5c542}.ocard{background:#ffffff10;border:2px solid #d4af3744;border-radius:18px;padding:16px;margin:14px 0;text-align:left;line-height:1.6}.badge{display:inline-block;background:#f5c542;color:#111;font-weight:900;padding:4px 12px;border-radius:999px}.shot{width:100%;max-width:400px;border-radius:14px;margin:8px 0}details{margin:18px 0;text-align:left}summary{cursor:pointer;font-weight:800;color:#f5c542}</style></head><body>
 <img src="logo.png" alt="AppSeller" style="width:100px;height:100px;border-radius:24px;object-fit:cover;border:2px solid #f5c542">
 <h1>AppSeller Admin</h1>
 <p><a href="index.html">← Website</a> &nbsp;•&nbsp; <a href="confirm.html">✅ Confirm Payments</a></p>
@@ -7,6 +7,12 @@
 <div id="login"><input type="password" id="pass" placeholder="Admin passcode"><button onclick="login()">Login</button></div>
 
 <div id="panel" style="display:none">
+<div style="border:3px solid #f5c542;background:#f5c54218;border-radius:18px;padding:16px;margin:14px 0;text-align:left">
+<h2 style="color:#f5c542;margin:4px 0">🧾 Orders — Confirm / Waiting / Code</h2>
+<p style="font-size:17px;line-height:1.6;margin:6px 0">Har order ke <b>sab se upar teen bare button</b> hain:<br>✅ <b>Confirm</b> = paisay mil gaye, buyer ko app/account mil jayega<br>⏳ <b>Waiting</b> = buyer ko bara WAITING + "thoda time lagega" nazar aayega<br>📩 <b>Code</b> = code mango (sirf account wale order par; app wale par Code nahi hota)</p>
+<button onclick="admLoadOrders()" style="font-size:18px">🔄 Refresh Orders</button>
+<div id="admOrders"><p>⏳ Orders aa rahe hain...</p></div>
+</div>
 <div id="resumeBox" style="display:none;border:2px solid #f5c542;background:#f5c54222;border-radius:16px;padding:16px;margin:14px 0"></div>
 <div class="box">
 <p style="font-size:18px;margin:4px"><b>Sirf APK file choose karo</b><br><span class="small">Icon, naam, version, package — sab automatic aa jayega.</span></p>
@@ -22,7 +28,7 @@
 <div id="msg" style="font-weight:800;margin:8px"></div>
 <p class="small">Note: Chrome bilkul band kar do to browser peeche upload nahi chala sakta (ye Chrome ka rule hai). Lekin upload wahin rukega jahan tha — Admin dobara kholo ge to <b>Resume Upload</b> aa jayega aur wahin se aage chalega, shuru se nahi.</p>
 
-<details><summary>💳 Payment Numbers (Easypaisa / JazzCash)</summary>
+<details id="payDetails"><summary>💳 Payment Numbers (Easypaisa / JazzCash)</summary><div id="payWarn" style="color:#fca5a5;font-weight:900;margin:8px 0"></div>
 <input id="ep" placeholder="Easypaisa number"><input id="jc" placeholder="JazzCash number">
 <button onclick="saveSettings()">Save Numbers</button></details>
 
@@ -40,10 +46,11 @@ function store(x){localStorage.setItem("appseller_items",JSON.stringify(x))}
 function login(){if(pass.value===PASS){loginDiv()}else alert("Wrong passcode")}
 function loginDiv(){document.getElementById("login").style.display="none";panel.style.display="block";
 try{var st=JSON.parse(localStorage.getItem("appseller_settings"))||{};ep.value=st.easypaisa||"";jc.value=st.jazzcash||""}catch(e){}
-render();fetchRemote();loadCloudSettings();showResume()}
+render();fetchRemote();loadCloudSettings();showResume();admLoadOrders()}
 async function loadCloudSettings(){try{var r=await fetch(FS+"/apps/appseller-settings");if(!r.ok)return;var f=(await r.json()).fields||{};
 var g=function(k){return f[k]&&f[k].stringValue||""};if(g("category")==="AppSellerSettings"){ep.value=g("easypaisa");jc.value=g("jazzcash");
-localStorage.setItem("appseller_settings",JSON.stringify({easypaisa:ep.value,jazzcash:jc.value}))}}catch(e){}}
+localStorage.setItem("appseller_settings",JSON.stringify({easypaisa:ep.value,jazzcash:jc.value}));
+if(!ep.value&&!jc.value){payWarn.textContent="⚠️ Payment numbers KHALI hain — buyer paisay nahi bhej sakta! Neeche Easypaisa/JazzCash number likh kar Save Numbers dabao.";payDetails.open=true}else payWarn.textContent=""}}catch(e){}}
 async function saveSettings(){var st={easypaisa:ep.value.trim(),jazzcash:jc.value.trim()};
 localStorage.setItem("appseller_settings",JSON.stringify(st));msg.textContent="⏳ Numbers cloud par save ho rahe hain...";
 try{var now=new Date().toISOString(),cur=null;
@@ -183,4 +190,68 @@ msg.textContent=it.alreadyLatest?"✅ Already latest — sirf qeemat update hui,
 function del(id){if(confirm("Delete this app?")){store(items().filter(function(i){return i.id!==id}));render()}}
 function render(){list.innerHTML=items().map(function(i){
 return '<div class="card"><img src="'+esc(i.img||"logo.png")+'"><div style="flex:1"><b style="font-size:18px">'+esc(i.title)+'</b><br>'+esc(i.price)+(i.version?' • v'+esc(i.version):'')+(i.package?'<br><small>'+esc(i.package)+'</small>':'')+'</div><button class="del" onclick="del(\''+i.id+'\')">Delete</button></div>'}).join("")||'<p>Abhi koi app nahi.</p>'}
+
+// ---- Orders: Confirm / Waiting / Code (same cloud actions as confirm.html) ----
+function admSf(s){return{stringValue:String(s==null?"":s)}}
+function admInt(n){return{integerValue:String(parseInt(n,10)||0)}}
+function admFields(d){var o={},f=(d&&d.fields)||{};for(var k in f){var v=f[k];o[k]=v.stringValue!==undefined?v.stringValue:v.integerValue!==undefined?parseInt(v.integerValue,10):""}return o}
+async function admGet(path){var r=await fetch(FS+path,{cache:"no-store"});if(!r.ok)throw new Error("get "+r.status);return admFields(await r.json())}
+async function admPatch(code,fields,mask){var q="?"+mask.map(function(m){return"updateMask.fieldPaths="+encodeURIComponent(m)}).join("&");
+var r=await fetch(FS+"/apps/appseller-order-"+code+q,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields:fields})});
+if(!r.ok)throw new Error("save "+r.status);return admFields(await r.json())}
+var admOrders=[];
+async function admLoadOrders(){var box=document.getElementById("admOrders");if(!box)return;
+try{var r=await fetch(FS+":runQuery",{method:"POST",headers:{"Content-Type":"application/json"},cache:"no-store",body:JSON.stringify({structuredQuery:{from:[{collectionId:"apps"}],where:{fieldFilter:{field:{fieldPath:"category"},op:"EQUAL",value:{stringValue:"AppSellerOrder"}}},limit:200}})});
+if(!r.ok)throw new Error(r.status);var rows=await r.json();admOrders=[];
+for(var i=0;i<rows.length;i++){var d=rows[i].document;if(!d)continue;var f=admFields(d);
+if(String(f.package).indexOf("TEST")>-1)continue;
+admOrders.push({code:f.package,type:f.type,items:JSON.parse(f.itemsJson||"[]"),amount:f.amount,name:f.buyerName,phone:f.phone,gmail:f.gmail,gmailCode:f.gmailCode,codeRequested:f.codeRequested||"",stage:f.stage||"",status:f.status,time:f.createdAt,shot:""})}
+admOrders.sort(function(a,b){return String(b.time).localeCompare(String(a.time))});
+admRender();
+for(var j=0;j<admOrders.length;j++){try{var ch=await admGet("/apps/appseller-order-"+admOrders[j].code+"/chunks/shot0");admOrders[j].shot=ch.data||""}catch(e){}}
+admRender()}catch(e){box.innerHTML='<p style="color:#fca5a5;font-weight:900">⚠️ Orders nahi aaye (internet). Refresh Orders dabao.</p>'}}
+function admRender(){var box=document.getElementById("admOrders");if(!box)return;
+box.innerHTML=admOrders.length?admOrders.map(function(o,i){
+var cats=o.items.map(function(x){return x.cat});
+var hasAcc=(o.type==="account"||o.type==="both"||cats.indexOf("usa")>-1||cats.indexOf("uk")>-1);
+var isWait=(o.status==="Pending"||o.status==="Waiting");
+var h='<div class="ocard"><span class="badge">'+(o.type==="both"?"📱+🎵 Both":o.type==="app"?"📱 App":"🎵 Account")+'</span> <b style="font-size:20px">'+esc(o.code)+'</b> • <b style="color:#f5c542">'+esc(o.status)+'</b>'
++'<div class="optrow">'
++'<button class="'+(o.status==="Confirmed"?"active":"")+'" onclick="admSetOrder('+i+',\'Confirmed\')">✅ Confirm</button>'
++'<button class="waitbtn '+(isWait?"active":"")+'" '+(o.status==="Rejected"||o.stage==="Done"?"disabled":"")+' onclick="admSetWaiting('+i+')">⏳ Waiting</button>'
++(hasAcc?'<button class="codebtn '+(o.codeRequested==="yes"&&!o.gmailCode?"active":"")+'" '+(o.gmailCode||o.status==="Rejected"?"disabled":"")+' onclick="admAskCode('+i+')">📩 Code</button>':"")
++'</div><div id="admMsg-'+i+'" style="font-weight:800"></div>'
++(hasAcc?'<small>📩 Code = buyer ko Enter the Code wala khana nazar aayega.</small>':'<small>📱 App order hai — Code wala option nahi, sirf Confirm / Waiting.</small>')
++'<br>'+esc(o.items.map(function(x){return x.title+" — "+x.price}).join(" + "))
++'<br>Amount: <b style="color:#f5c542;font-size:18px">'+esc(o.amount)+'</b><br>Buyer: '+esc(o.name)+' • '+esc(o.phone)
++(o.gmail?'<br>📧 Gmail: <b style="color:#f5c542">'+esc(o.gmail)+'</b>':"")
++(o.gmailCode?'<br>🔑 <b style="color:#f5c542;font-size:22px">Code: '+esc(o.gmailCode)+'</b>':"")
++'<br><small>'+esc(new Date(o.time).toLocaleString())+'</small>'
++(o.shot?'<br><b>📸 Payment screenshot:</b><br><img class="shot" src="'+o.shot+'">':'<br>⚠️ Screenshot nahi hai')
++'<br><button class="del" onclick="admSetOrder('+i+',\'Rejected\')">❌ Reject</button></div>';
+return h}).join(""):'<p>Abhi koi payment order nahi aaya.</p>'}
+async function admAct(i,makeFields,check,doneMsg){var o=admOrders[i],msg=document.getElementById("admMsg-"+i);
+if(msg)msg.textContent="⏳ Save ho raha hai...";var ok=false,lastErr="";
+for(var t=0;t<3&&!ok;t++){try{var f=await admGet("/apps/appseller-order-"+o.code);
+var mf=makeFields(f);await admPatch(o.code,mf.fields,mf.mask);
+var v=await admGet("/apps/appseller-order-"+o.code);ok=check(v);if(!ok)lastErr="verify";
+}catch(e){lastErr=e.message;await new Promise(function(r){setTimeout(r,700*(t+1))})}}
+if(!ok){if(msg)msg.innerHTML='<span style="color:#fca5a5">⚠️ Save NAHI hua ('+esc(lastErr)+'). Internet check karke dobara dabao.</span>';alert("⚠️ Save nahi hua. Dobara try karo.");return false}
+alert(doneMsg);admLoadOrders();return true}
+function admSetOrder(i,st){var o=admOrders[i];var hasAcc=o.items.some(function(x){return x.cat!=="app"});
+admAct(i,function(f){var fields={status:admSf(st),versionCount:admInt((f.versionCount||1)+1),updatedAt:admSf(new Date().toISOString())};
+var mask=["status","versionCount","updatedAt"];
+if(st==="Confirmed"&&hasAcc&&!o.gmailCode){fields.codeRequested=admSf("yes");fields.codeRequestedAt=admSf(new Date().toISOString());mask.push("codeRequested","codeRequestedAt")}
+return{fields:fields,mask:mask}},function(v){return v.status===st},
+st==="Confirmed"?"✅ Confirm ho gaya! Buyer apne order code "+o.code+" se app download kar sakta hai.":"Order reject ho gaya.")}
+function admSetWaiting(i){var o=admOrders[i];
+admAct(i,function(f){var fields={status:admSf("Waiting"),versionCount:admInt((f.versionCount||1)+1),updatedAt:admSf(new Date().toISOString())};
+var mask=["status","versionCount","updatedAt"];
+if(!o.gmailCode){fields.codeRequested=admSf("");fields.codeRequestedAt=admSf("");mask.push("codeRequested","codeRequestedAt")}
+return{fields:fields,mask:mask}},function(v){return v.status==="Waiting"},
+"⏳ Waiting lag gaya! Buyer ko bara WAITING aur Urdu tasalli wala message nazar aa raha hai.")}
+function admAskCode(i){var o=admOrders[i];
+admAct(i,function(f){return{fields:{codeRequested:admSf("yes"),codeRequestedAt:admSf(new Date().toISOString()),versionCount:admInt((f.versionCount||1)+1),updatedAt:admSf(new Date().toISOString())},mask:["codeRequested","codeRequestedAt","versionCount","updatedAt"]}},
+function(v){return v.codeRequested==="yes"},
+"📩 Ho gaya! Buyer ko Enter the Code wala khana nazar aayega.")}
 </script></body></html>
