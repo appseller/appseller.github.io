@@ -61,6 +61,16 @@ footer{text-align:center;padding:24px;color:#9fc7ab;font-size:13px}footer a{colo
 @keyframes waitPulse{0%,100%{box-shadow:0 0 0 0 #f5c54255}50%{box-shadow:0 0 0 14px #f5c54200}}
 @keyframes hgSpin{0%{transform:rotate(0)}50%{transform:rotate(180deg)}100%{transform:rotate(360deg)}}
 @keyframes dotBounce{0%,100%{transform:translateY(0);opacity:.4}50%{transform:translateY(-10px);opacity:1}}
+.chatbox{background:#00000033;border:2px solid #d4af3766;border-radius:14px;padding:12px;margin-top:14px;text-align:left}
+.chatbox h4{color:#f5c542;margin:0 0 8px;font-size:17px}
+.chathist{max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:7px;margin-bottom:9px}
+.chatmsg{max-width:86%;padding:8px 12px;border-radius:14px;line-height:1.45;word-break:break-word;font-size:15px}
+.chatmsg small{display:block;opacity:.75;font-size:11px;margin-top:3px}
+.chatmsg.seller{align-self:flex-start;background:#f5c542;color:#111;border-bottom-left-radius:4px}
+.chatmsg.buyer{align-self:flex-end;background:#14532d;color:#fff;border:1px solid #22c55e88;border-bottom-right-radius:4px}
+.chatmsg.newmsg{outline:3px solid #fff;box-shadow:0 0 0 5px #f5c542}
+.chatrow{display:flex;gap:8px}.chatrow input{flex:1;margin:0}.chatrow button{margin:0;padding:12px 18px;white-space:nowrap}
+.chatempty{opacity:.85;font-size:14px}
 </style></head><body>
 <div class="problembar"><a href="https://wa.me/923717517376?text=Assalamualaikum%2C%20mujhe%20AppSeller%20par%20problem%20hai" target="_blank" rel="noopener">💬 Problem? WhatsApp: +92 371 7517376</a></div>
 <header><img src="logo.png" alt="AppSeller"><div><h1>App<span>Seller</span></h1><p>App Selling • Account Selling • Both</p></div></header>
@@ -91,6 +101,11 @@ footer{text-align:center;padding:24px;color:#9fc7ab;font-size:13px}footer a{colo
 <p style="color:#f5c542;line-height:1.6;margin:6px 0">📧 Make a NEW Gmail and write it here. When your TikTok ID/account is being created, TikTok will ask for a confirmation code — that code will come on this Gmail. Keep it ready and enter that confirmation code in "Check your order" on home page, then your TikTok account will be made on this Gmail.</p></div>
 <label>📸 Payment screenshot:<input type="file" id="bShot" accept="image/*"></label>
 <button class="buy" onclick="submitOrder()">✅ Confirm Order</button><div id="payOut"></div></div></div>
+
+<div id="statusView" class="wrap hide"><button class="back" onclick="home()">← Back</button>
+<h2 style="color:#f5c542;text-align:center">📦 Aapka Order</h2>
+<p style="text-align:center;color:#d8eedd">Ye page khula rakho — sab kuch yahin khud aa jayega. Kuch dobara likhne ki zaroorat nahi.</p>
+<div id="statusOut"></div></div>
 
 <section class="wrap" aria-label="About AppSeller and frequently asked questions" style="line-height:1.7;color:#d8eedd">
 <h2 style="color:#f5c542;margin-bottom:10px">Buy USA & UK TikTok Accounts and Apps in Pakistan</h2>
@@ -127,9 +142,9 @@ async function fsCreate(id,fields){var r=await fetch(FS+"/apps?documentId="+enco
 if(!r.ok)throw new Error("create "+r.status);return fsFields(await r.json())}
 function num(p){var n=parseFloat(String(p).replace(/[^0-9.]/g,""));return isNaN(n)?null:n}
 var mode="app",selApp=null,selAcc=null,order=null,shotData="";
-function home(){homeEl();function homeEl(){document.getElementById("home").classList.remove("hide");document.getElementById("listView").classList.add("hide");document.getElementById("payView").classList.add("hide")}scrollTo(0,0)}
+function home(){homeEl();function homeEl(){document.getElementById("home").classList.remove("hide");document.getElementById("listView").classList.add("hide");document.getElementById("payView").classList.add("hide");document.getElementById("statusView").classList.add("hide")}scrollTo(0,0)}
 function card(i,btn){var top=i.cat==="app"?'<img src="'+esc(i.img)+'">':'<div class="tt"><svg viewBox="0 0 100 100" aria-label="TikTok logo"><g fill="none" stroke-linecap="round"><path d="M62 12v46a16 16 0 1 1-12-15" stroke="#25f4ee" stroke-width="11" transform="translate(-3,2)"/><path d="M62 12v46a16 16 0 1 1-12-15" stroke="#fe2c55" stroke-width="11" transform="translate(3,-2)"/><path d="M62 12v46a16 16 0 1 1-12-15" stroke="#fff" stroke-width="11"/><path d="M62 12c2 12 10 20 24 22" stroke="#fff" stroke-width="11"/></g></svg><div class="ttl"><span>Tik</span><b>Tok</b> Account</div><div>'+(i.cat==="usa"?"🇺🇸 USA":"🇬🇧 UK")+'</div></div>';return '<article class="card" id="c-'+i.id+'">'+top+'<div class="b"><span class="badge">'+(i.cat==="app"?"APP FOR SALE":i.cat==="usa"?"USA TIKTOK ACCOUNT":"UK TIKTOK ACCOUNT")+'</span><h3>'+esc(i.title)+'</h3><p>'+esc(i.desc)+'</p><div class="price">'+esc(i.price)+'</div>'+(i.cat==="app"&&i.size?'<p><b>Size: '+(i.size/1048576).toFixed(0)+' MB</b> — confirm ke baad download hoga, bari app ko time lagega</p>':"")+(i.cat==="app"&&!i.chunks?'<p style="color:#fca5a5;font-weight:900">⚠️ Ye app abhi ready nahi — upload complete nahi hua</p>':"")+btn+'</div></article>'}
-function show(m){mode=m;selApp=selAcc=null;document.getElementById("home").classList.add("hide");document.getElementById("payView").classList.add("hide");document.getElementById("listView").classList.remove("hide");
+function show(m){mode=m;selApp=selAcc=null;document.getElementById("home").classList.add("hide");document.getElementById("payView").classList.add("hide");document.getElementById("statusView").classList.add("hide");document.getElementById("listView").classList.remove("hide");
 var g=document.getElementById("grid"),bb=document.getElementById("bothBox");bb.innerHTML="";
 if(m==="app"){listTitle.textContent="📱 App Selling";var l=items().filter(function(i){return i.cat==="app"});
 g.innerHTML=l.length?l.map(function(i){return card(i,i.chunks?'<button class="buy" onclick="pay([\''+i.id+'\'])">🛒 Buy This App</button>':'<button class="buy" disabled style="opacity:.5">⏳ App Ready Nahi — Upload Baqi Hai</button>')}).join(""):'<div class="empty">No apps yet.</div>'}
@@ -157,7 +172,7 @@ var st=settings();epNum.textContent=st.easypaisa||"⚠️ Number abhi nahi dala"
 payItem.innerHTML=sel.map(function(i){return '<p>• <b>'+esc(i.title)+'</b> — '+esc(i.price)+'</p>'}).join("");payAmt.textContent="Total: "+total;
 payOut.innerHTML="";shotData="";bShot.value="";bGmail.value="";
 document.getElementById("gmailBox").classList.toggle("hide",!sel.some(function(i){return i.cat!=="app"}));
-document.getElementById("listView").classList.add("hide");document.getElementById("home").classList.add("hide");document.getElementById("payView").classList.remove("hide");scrollTo(0,0)}
+document.getElementById("listView").classList.add("hide");document.getElementById("home").classList.add("hide");document.getElementById("statusView").classList.add("hide");document.getElementById("payView").classList.remove("hide");scrollTo(0,0)}
 document.getElementById("bShot").onchange=function(e){var f=e.target.files[0];if(!f)return;var img=new Image(),r=new FileReader();
 r.onload=function(){img.onload=function(){var c=document.createElement("canvas"),s=Math.min(1,700/img.width);c.width=img.width*s;c.height=img.height*s;
 c.getContext("2d").drawImage(img,0,0,c.width,c.height);shotData=c.toDataURL("image/jpeg",0.65);
@@ -174,15 +189,25 @@ var all=orders();all.unshift(o);try{localStorage.setItem("appseller_orders",JSON
 payOut.innerHTML='<div class="status">⏳ Order bhej raha hoon...</div>';
 var cloudOk=false;
 try{
-await fsCreate("appseller-order-"+code,{name:sf("Order "+code),category:sf("AppSellerOrder"),size:intf(1),downloads:intf(0),versionCount:intf(1),package:sf(code),createdAt:sf(now),updatedAt:sf(now),type:sf(o.type),itemsJson:sf(JSON.stringify(o.items)),amount:sf(o.amount),buyerName:sf(o.name),phone:sf(o.phone),gmail:sf(o.gmail),gmailCode:sf(""),codeRequested:sf(""),codeRequestedAt:sf(""),gmailCodeAt:sf(""),status:sf("Pending"),delivery:sf(""),appDelivery:sf(""),accountDelivery:sf("")});
+await fsCreate("appseller-order-"+code,{name:sf("Order "+code),category:sf("AppSellerOrder"),size:intf(1),downloads:intf(0),versionCount:intf(1),package:sf(code),createdAt:sf(now),updatedAt:sf(now),type:sf(o.type),itemsJson:sf(JSON.stringify(o.items)),amount:sf(o.amount),buyerName:sf(o.name),phone:sf(o.phone),gmail:sf(o.gmail),gmailCode:sf(""),codeRequested:sf(""),codeRequestedAt:sf(""),gmailCodeAt:sf(""),status:sf("Pending"),delivery:sf(""),appDelivery:sf(""),accountDelivery:sf(""),chat:sf("[]")});
 if(shotData&&shotData.length<=850000)await fsPatch("/apps/appseller-order-"+code+"/chunks/shot0",{data:sf(shotData)});
 cloudOk=true}catch(e){}
-payOut.innerHTML='<div class="status">✅ <b>Order received!</b><br>Your order code: <b style="color:#f5c542;font-size:22px">'+code+'</b><br>Keep this code safe. After payment confirmation, check status on home page with this code.'+(needGmail?' A code will come on your Gmail — enter it there.':'')+(cloudOk?'':'<br>⚠️ Internet slow hai — order is mobile par save hai, seller ko WhatsApp par code bhej do.')+waitingBoxHTML()+'</div>'}
+if(!cloudOk)alert("Internet slow hai — order is mobile par save hai, seller ko WhatsApp par code bhej do: "+code);
+showStatus(code)}
+var _lastSig="",_wasWaiting=false,_autoDlDone=false;
+function showStatus(code){codeIn.value=code;_lastSig="";_wasWaiting=false;_autoDlDone=false;
+document.getElementById("home").classList.add("hide");document.getElementById("listView").classList.add("hide");document.getElementById("payView").classList.add("hide");
+document.getElementById("statusView").classList.remove("hide");scrollTo(0,0);checkOrder()}
+function statusEl(){return document.getElementById("statusView").classList.contains("hide")?codeOut:document.getElementById("statusOut")}
 async function checkOrder(){var code=codeIn.value.trim().toUpperCase();var o=null;
-try{var f=await fsGet("/apps/appseller-order-"+code);if(f.category==="AppSellerOrder")o={code:code,type:f.type,items:JSON.parse(f.itemsJson||"[]"),amount:f.amount,name:f.buyerName,phone:f.phone,gmail:f.gmail,gmailCode:f.gmailCode,codeRequested:f.codeRequested||"",stage:f.stage||"",status:f.status,delivery:f.delivery,accountDelivery:f.accountDelivery,time:f.createdAt,versionCount:f.versionCount}}catch(e){}
+try{var f=await fsGet("/apps/appseller-order-"+code);if(f.category==="AppSellerOrder")o={code:code,type:f.type,items:JSON.parse(f.itemsJson||"[]"),amount:f.amount,name:f.buyerName,phone:f.phone,gmail:f.gmail,gmailCode:f.gmailCode,codeRequested:f.codeRequested||"",stage:f.stage||"",status:f.status,delivery:f.delivery,accountDelivery:f.accountDelivery,time:f.createdAt,versionCount:f.versionCount,chat:f.chat||"[]"}}catch(e){}
 if(!o)o=orders().find(function(x){return x.code===code});
-if(!o){codeOut.innerHTML='<p style="margin-top:10px;color:#fca5a5">Order not found. Check the code sahi likha hai?</p>';return}
-var h='<div class="status" style="margin:12px 0 0">Order <b>'+esc(o.code)+'</b> — '+esc(o.items.map(function(i){return i.title}).join(" + "))+'<br>Amount: '+esc(o.amount)+'<br>Status: <b style="color:#f5c542">'+esc(o.status==="Pending"?"WAITING":o.status)+'</b>';
+if(!o){statusEl().innerHTML='<p style="margin-top:10px;color:#fca5a5">Order not found. Check the code sahi likha hai?</p>';return}
+var sig=[o.code,o.status,o.stage||"",o.codeRequested||"",o.gmailCode?"code":"",o.accountDelivery||"",o.delivery||"",o.chat||""].join("|");
+var typedCode=(document.getElementById("gmailCodeIn")||{}).value||"";var typedChat=(document.getElementById("chatIn")||{}).value||"";
+if(sig===_lastSig){schedulePoll(o);return}
+var prevWaiting=_wasWaiting;_lastSig=sig;
+var h='<div class="status" style="margin:12px 0 0"><b style="font-size:20px">'+esc(o.items.map(function(i){return i.title}).join(" + "))+'</b> — '+esc(o.amount)+'<br><small style="color:#9fc7ab">Order code (sirf backup ke liye): '+esc(o.code)+'</small><br>Status: <b style="color:#f5c542">'+esc(o.status==="Pending"?"WAITING":o.status)+'</b>';
 var hasAcc=o.items.some(function(i){return i.cat!=="app"});
 if(hasAcc&&o.status!=="Rejected"){var cur=o.stage==="Done"?5:o.stage==="BanRaha"?4:o.gmailCode?3:(o.codeRequested==="yes"||o.status==="Confirmed")?2:o.status==="Confirmed"?1:0;
 var stages=["⏳ WAITING — payment check ho rahi hai, seller ke reply ka intezaar","✅ Confirmed — payment confirm ho gayi","🔑 Code Manga Gaya Hai — Enter the Code (Gmail wala code yahan likho)","✅ Code Mil Gaya","🎵 Account Ban Raha Hai","🎉 TikTok Done ✅"];
@@ -196,7 +221,8 @@ if(appItems0.length&&o.status!=="Rejected"){var acur=o.status==="Confirmed"?2:0;
 if(o.status==="Confirmed"){
 var appItems=o.items.filter(function(i){return i.cat==="app"});
 appItems.forEach(function(i,ai){var lid=resolveListingId(i);
-h+='<div style="background:#14532d;border:3px solid #22c55e;border-radius:16px;padding:18px;margin-top:14px;text-align:center"><b style="font-size:26px">🎉 App Ready Hai!</b><br>'+esc(i.title)+'<br><button class="buy" style="font-size:22px;padding:18px" id="dlBtn-'+ai+'" onclick="downloadApk(\''+esc(lid)+'\',\''+esc(i.title)+'\',this)">⬇️ Download APK — '+esc(i.title)+'</button><div id="dlMsg-'+ai+'" style="margin-top:8px"></div></div>'});
+var li=items().find(function(x){return x.id===lid})||{};
+h+='<div style="background:#14532d;border:3px solid #22c55e;border-radius:16px;padding:18px;margin-top:14px;text-align:center"><b style="font-size:26px">🎉 Payment Confirm — Aapki App Aa Gayi!</b><br>'+(li.img?'<img src="'+esc(li.img)+'" style="width:96px;height:96px;border-radius:20px;object-fit:cover;margin:12px 0">':'')+'<br><b style="font-size:22px">📱 '+esc(i.title)+'</b>'+(li.size?'<br>Size: '+(li.size/1048576).toFixed(0)+' MB':'')+'<button class="buy" style="font-size:24px;padding:20px;margin-top:14px" id="dlBtn-'+ai+'" onclick="downloadApk(\''+esc(lid)+'\',\''+esc(i.title)+'\',this)">⬇️ Download</button><div id="dlMsg-'+ai+'" style="margin-top:8px"></div></div>'});
 var accNote=o.accountDelivery||(appItems.length?"":o.delivery);
 if(accNote)h+='<br><br>🎵 <b>Account delivery:</b><br>'+esc(accNote).replace(/\n/g,"<br>");
 else if(o.items.some(function(i){return i.cat!=="app"}))h+='<br><br>🎵 Your TikTok account is being made on your Gmail. Keep checking this order code.';
@@ -207,9 +233,13 @@ if(o.gmail){h+='<br>📧 Your Gmail: <b>'+esc(o.gmail)+'</b>';
 if(o.gmailCode)h+='<br>✅ <b>Code received!</b> Your TikTok account is being made on your Gmail. Keep checking this order code.';
 else if(o.status!=="Rejected"&&(o.codeRequested==="yes"||o.status==="Confirmed"))h+='<div style="background:#f5c54222;border:2px solid #f5c542;border-radius:14px;padding:14px;margin-top:12px"><b style="color:#f5c542;font-size:20px">🔑 Enter the Code</b><br>Seller ne code manga hai. Apni Gmail <b>'+esc(o.gmail)+'</b> kholo — TikTok ka confirmation code wahan aaya hoga. Woh code yahan likh kar <b>Send Code</b> dabao, phir aapka TikTok account ban jayega.<input id="gmailCodeIn" placeholder="Enter the Code (from your Gmail)" autocomplete="one-time-code" inputmode="numeric" style="font-size:20px;letter-spacing:2px;text-align:center"><button class="buy" onclick="saveGmailCode(\''+o.code+'\')">✅ Send Code</button><div id="codeMsg" style="margin-top:8px;font-weight:800"></div></div>';
 else if(o.status!=="Rejected"&&!isWaiting)h+='<br>🎵 Payment confirm hone ke baad, jab seller code mange ga to yahan <b>Enter the Code</b> wala khana nazar aayega. Apni Gmail ready rakho aur isi order code se check karte raho.'}
-codeOut.innerHTML=h+'</div>';
-clearTimeout(window._codePoll);
-if(((o.gmail&&o.stage!=="Done")||o.status==="Pending"||o.status==="Waiting")&&o.status!=="Rejected")window._codePoll=setTimeout(function(){var inp=document.getElementById("gmailCodeIn");if(inp&&inp.value.trim())return;checkOrder()},5000)}
+h+=chatBoxHTML(o);statusEl().innerHTML=h+'</div>';var chEl=document.getElementById("chatHist");if(chEl)chEl.scrollTop=chEl.scrollHeight;
+if(typedCode&&document.getElementById("gmailCodeIn"))document.getElementById("gmailCodeIn").value=typedCode;if(typedChat&&document.getElementById("chatIn"))document.getElementById("chatIn").value=typedChat;
+_wasWaiting=isWaiting;
+if(prevWaiting&&o.status==="Confirmed"&&appItems0.length&&!_autoDlDone){_autoDlDone=true;var db=document.getElementById("dlBtn-0");if(db)setTimeout(function(){db.click()},600)}
+schedulePoll(o)}
+function schedulePoll(o){clearTimeout(window._codePoll);
+window._codePoll=setTimeout(checkOrder,5000)}
 
 function slugify(t){return String(t||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")}
 function resolveListingId(i){
@@ -251,6 +281,27 @@ btn.disabled=false;btn.textContent="⬇️ Dobara Download Karo (Retry)";
 msg.innerHTML=(e.message==="incomplete")
 ?'<span dir="rtl" lang="ur" style="font-size:18px">یہ ایپ ابھی مکمل اپ لوڈ نہیں ہوئی، اس لیے ڈاؤن لوڈ نہیں ہو سکتی۔ واٹس ایپ پر بیچنے والے کو بتائیں۔</span><br><a href="https://wa.me/923717517376" target="_blank" rel="noopener" style="color:#f5c542;font-weight:900">💬 WhatsApp: +92 371 7517376</a>'
 :"⚠️ Download ruk gaya (internet slow/band). Upar <b>Dobara Download</b> dabao — tez speed se phir shuru ho jayega. Wi-Fi par zyada tez hoga."}}
+
+function parseChat(s){try{var a=JSON.parse(s||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}}
+function chatBoxHTML(o){var msgs=parseChat(o.chat);var last=msgs[msgs.length-1];
+var h='<div class="chatbox"><h4>💬 Chat — Seller se baat karo</h4>';
+if(last&&last.from==="seller")h+='<div style="color:#f5c542;font-weight:900;margin-bottom:7px">💬 Seller ka message aaya hai 👇</div>';
+h+='<div class="chathist" id="chatHist">';
+if(!msgs.length)h+='<div class="chatempty">Abhi koi message nahi. Kuch chahiye ho to yahan likh kar bhej do.</div>';
+msgs.forEach(function(m,mi){var who=m.from==="seller"?"Seller":"Aap";var isNew=(mi===msgs.length-1&&m.from==="seller");
+h+='<div class="chatmsg '+(m.from==="seller"?"seller":"buyer")+(isNew?" newmsg":"")+'">'+esc(m.text)+'<small>'+who+(m.at?" • "+esc(new Date(m.at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})):"")+'</small></div>'});
+h+='</div><div class="chatrow"><input id="chatIn" maxlength="500" placeholder="Message likho..." onkeydown="if(event.key===\'Enter\')sendChatBuyer(\''+o.code+'\')"><button class="buy" style="width:auto" onclick="sendChatBuyer(\''+o.code+'\')">Send</button></div><div id="chatMsg" style="font-weight:800;margin-top:6px"></div></div>';
+return h}
+async function sendChatBuyer(code){var inp=document.getElementById("chatIn"),msg=document.getElementById("chatMsg");
+var v=inp.value.trim().slice(0,500);if(!v)return;
+if(msg)msg.textContent="⏳ Message bhej raha hoon...";var ok=false,lastErr="";
+for(var t=0;t<3&&!ok;t++){try{var f=await fsGet("/apps/appseller-order-"+code);
+var msgs=parseChat(f.chat);var entry={from:"buyer",text:v,at:new Date().toISOString()};msgs.push(entry);msgs=msgs.slice(-50);
+await fsPatch("/apps/appseller-order-"+code,{chat:sf(JSON.stringify(msgs)),versionCount:intf((f.versionCount||1)+1),updatedAt:sf(new Date().toISOString())},["chat","versionCount","updatedAt"]);
+var chk=await fsGet("/apps/appseller-order-"+code);ok=parseChat(chk.chat).some(function(m){return m.from==="buyer"&&m.text===v&&m.at===entry.at});
+if(!ok)lastErr="verify"}catch(e){lastErr=e.message;await new Promise(function(r){setTimeout(r,700*(t+1))})}}
+if(!ok){if(msg)msg.innerHTML='<span style="color:#fca5a5">⚠️ Message NAHI gaya ('+esc(lastErr)+'). Dobara Send dabao.</span>';return}
+if(inp)inp.value="";_lastSig="";checkOrder()}
 async function saveGmailCode(code){var v=document.getElementById("gmailCodeIn").value.trim();if(!v)return alert("Code likho — Enter the Code");
 var msg=document.getElementById("codeMsg");if(msg)msg.textContent="⏳ Code bhej raha hoon...";
 var ok=false;
@@ -260,8 +311,7 @@ var chk=await fsGet("/apps/appseller-order-"+code);ok=(chk.gmailCode===v);
 }catch(e){await new Promise(function(r){setTimeout(r,700*(t+1))})}}
 if(!ok){if(msg)msg.innerHTML='<span style="color:#fca5a5">⚠️ Code NAHI gaya — internet check karke dobara Send Code dabao.</span>';return}
 var all=orders(),o=all.find(function(x){return x.code===code});if(o){o.gmailCode=v;try{localStorage.setItem("appseller_orders",JSON.stringify(all))}catch(e){}}
-clearTimeout(window._codePoll);
-codeOut.innerHTML='<div class="status" style="margin:12px 0 0">✅ <b>Code mil gaya!</b> Your TikTok account will be made on <b>'+esc(o?o.gmail:"your Gmail")+'</b>. Check status again with your order code.</div>'}
+_lastSig="";checkOrder()}
 async function fetchSettings(){try{var f=await fsGet("/apps/appseller-settings");
 if(f.category==="AppSellerSettings"){cloudSettings={easypaisa:f.easypaisa||"",jazzcash:f.jazzcash||""};
 try{localStorage.setItem("appseller_settings",JSON.stringify(cloudSettings))}catch(e){}}}catch(e){}}
@@ -271,7 +321,8 @@ var r=await fetch(FS+":runQuery",{method:"POST",headers:{"Content-Type":"applica
 var rows=await r.json();
 var remote=rows.filter(function(x){return x.document}).map(function(x){var d=x.document,f=d.fields||{};var g=function(k){return f[k]&&f[k].stringValue||""};
 return{id:d.name.split("/").pop(),cat:"app",title:g("name"),price:g("price")||"Ask Price",desc:g("description")||("Version "+g("version")),img:g("iconData")||"logo.png",version:g("version"),package:g("package"),fileName:g("fileName"),chunks:(f.chunks&&f.chunks.integerValue)||"",size:parseInt((f.size&&f.size.integerValue)||"0",10)}});
-if(remote.length){var local=items().filter(function(i){return i.cat!=="app"||!remote.some(function(x){return x.id===i.id||(x.package&&x.package===i.package)||slugify(x.title)===slugify(i.title)})});
-localStorage.setItem("appseller_items",JSON.stringify(remote.concat(local)));if(!document.getElementById("listView").classList.contains("hide"))show(mode);}}catch(e){}}
-fetchRemote();
+var rsig=remote.map(function(x){return x.id+":"+x.price+":"+x.chunks}).join(",");
+if(remote.length&&rsig!==window._remoteSig){window._remoteSig=rsig;var local=items().filter(function(i){return i.cat!=="app"||!remote.some(function(x){return x.id===i.id||(x.package&&x.package===i.package)||slugify(x.title)===slugify(i.title)})});
+localStorage.setItem("appseller_items",JSON.stringify(remote.concat(local)));if(!document.getElementById("listView").classList.contains("hide")&&!selApp&&!selAcc)show(mode);}}catch(e){}}
+fetchRemote();setInterval(fetchRemote,20000);
 </script></body></html>

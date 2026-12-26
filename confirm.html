@@ -5,6 +5,16 @@
 .codebtn{background:linear-gradient(135deg,#2563eb,#1d4ed8)}
 .optrow button.active{outline:4px solid #fff;box-shadow:0 0 0 6px #f5c542}
 .optrow button:disabled{opacity:.55}
+.chatbox{background:#00000033;border:2px solid #d4af3766;border-radius:14px;padding:12px;margin-top:14px;text-align:left}
+.chatbox h4{color:#f5c542;margin:0 0 8px;font-size:17px}
+.chathist{max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:7px;margin-bottom:9px}
+.chatmsg{max-width:86%;padding:8px 12px;border-radius:14px;line-height:1.45;word-break:break-word;font-size:15px}
+.chatmsg small{display:block;opacity:.75;font-size:11px;margin-top:3px}
+.chatmsg.seller{align-self:flex-start;background:#f5c542;color:#111;border-bottom-left-radius:4px}
+.chatmsg.buyer{align-self:flex-end;background:#14532d;color:#fff;border:1px solid #22c55e88;border-bottom-right-radius:4px}
+.chatmsg.newmsg{outline:3px solid #fff;box-shadow:0 0 0 5px #f5c542}
+.chatrow{display:flex;gap:8px}.chatrow input{flex:1;margin:0}.chatrow button{margin:0;padding:12px 18px;white-space:nowrap}
+.chatempty{opacity:.85;font-size:14px}
 </style></head><body>
 <div style="text-align:center"><img src="logo.png" alt="AppSeller" style="width:110px;height:110px;border-radius:24px;object-fit:cover;border:2px solid #f5c542"></div><div class="badge">🔒 PRIVATE — SIRF HAMZA KE LIYE</div><h1>✅ AppSeller Confirm</h1><p><b>Alag Confirm Site</b> — payment confirm karne ke liye</p>
 <div class="note" style="font-size:19px"><b>Har order ke SAB SE UPAR teen bare button hain:</b><br>✅ <b>Confirm</b> = paisay mil gaye<br>⏳ <b>Waiting</b> = buyer ko WAITING + "thoda time lagega" nazar aayega<br>📩 <b>Code</b> = code mango (sirf account wale order par; app wale par Code nahi hota)</div><p>Har order par bare options hain: <b>✅ Confirm</b> • <b>⏳ Waiting</b> • account ho to <b>📩 Code</b> (app wale order par Code nahi hota). Jab tak aap koi reply nahi dete, buyer ko bara <b>WAITING</b> animation nazar aata hai. Payment screenshot dekh kar <b>Confirm</b> karo. Confirm karte hi buyer ko uske order code par <b>app ka APK download khud mil jayega</b> — koi download link likhne ki zaroorat nahi. Account ho to uski delivery note neeche likh sakte ho.</p>
@@ -35,14 +45,14 @@ if(!r.ok)throw new Error(r.status);var rows=await r.json();
 var list=[];
 for(var i=0;i<rows.length;i++){var d=rows[i].document;if(!d)continue;var f=fsFields(d);
 if(String(f.package).indexOf("TEST")>-1)continue;
-var o={code:f.package,type:f.type,items:JSON.parse(f.itemsJson||"[]"),amount:f.amount,name:f.buyerName,phone:f.phone,gmail:f.gmail,gmailCode:f.gmailCode,codeRequested:f.codeRequested||"",codeRequestedAt:f.codeRequestedAt||"",stage:f.stage||"",status:f.status,delivery:f.delivery,appDelivery:f.appDelivery,accountDelivery:f.accountDelivery,time:f.createdAt,versionCount:f.versionCount,shot:""};
+var o={code:f.package,type:f.type,items:JSON.parse(f.itemsJson||"[]"),amount:f.amount,name:f.buyerName,phone:f.phone,gmail:f.gmail,gmailCode:f.gmailCode,codeRequested:f.codeRequested||"",codeRequestedAt:f.codeRequestedAt||"",stage:f.stage||"",status:f.status,delivery:f.delivery,appDelivery:f.appDelivery,accountDelivery:f.accountDelivery,time:f.createdAt,versionCount:f.versionCount,chat:f.chat||"[]",shot:""};
 try{var ch=await fsGet("/apps/appseller-order-"+o.code+"/chunks/shot0");o.shot=ch.data||""}catch(e){}
 list.push(o)}
 list.sort(function(a,b){return String(b.time).localeCompare(String(a.time))});
 var local=[];try{local=JSON.parse(localStorage.getItem("appseller_orders"))||[]}catch(e){}
 local.forEach(function(o){if(!list.some(function(x){return x.code===o.code}))list.push(o)});
 cloudOrders=list;render();checkListings(list)}catch(e){render()}}
-function login(){if(document.getElementById("pass").value===PASS){loginEl=document.getElementById("login");loginEl.style.display="none";document.getElementById("panel").style.display="block";orderList.innerHTML='<div class="card">⏳ Orders cloud se aa rahe hain...</div>';loadCloudOrders()}else alert("Wrong passcode")}
+function login(){if(document.getElementById("pass").value===PASS){loginEl=document.getElementById("login");loginEl.style.display="none";document.getElementById("panel").style.display="block";orderList.innerHTML='<div class="card">⏳ Orders cloud se aa rahe hain...</div>';loadCloudOrders();setInterval(function(){if(!document.hidden)loadCloudOrders()},10000)}else alert("Wrong passcode")}
 function typeLabel(o){return o.type==="both"?"📱+🎵 Both (App + Account)":o.type==="app"?"📱 App":"🎵 Account (USA/UK TikTok)"}
 function slugify(t){return String(t||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")}
 function resolveListingId(i){if(i.listingId)return i.listingId;if(i.id&&String(i.id).indexOf("appseller-")===0)return i.id;return "appseller-"+slugify(i.title)}
@@ -52,7 +62,7 @@ for(var j=0;j<its.length;j++){if(its[j].cat!=="app")continue;var lid=resolveList
 if(listingState[lid]!==undefined)continue;
 try{var d=await fsGet("/apps/"+lid);listingState[lid]=(d&&d.chunks)?"ok":"incomplete"}catch(e){listingState[lid]="incomplete"}}}
 render()}
-function render(){var os=orders();orderList.innerHTML=os.length?os.map(function(o,i){
+function render(){var os=orders();var _typed={};orderList.querySelectorAll('input[id^="cfChatIn-"],textarea[id^="accDel-"]').forEach(function(el){if(el.value)_typed[el.id]=el.value});orderList.innerHTML=os.length?os.map(function(o,i){
 var cats=o.items.map(function(x){return x.cat});
 var hasAccOpt=(o.type==="account"||o.type==="both"||cats.indexOf("usa")>-1||cats.indexOf("uk")>-1);
 var isWaitState=(o.status==="Pending"||o.status==="Waiting");
@@ -61,12 +71,13 @@ var optHtml='<div class="optrow">'
 +'<button id="wtBtn-'+i+'" class="waitbtn '+(isWaitState?"active":"")+'" '+(o.status==="Rejected"||o.stage==="Done"?"disabled":"")+' onclick="setWaiting('+i+')">⏳ Waiting</button>'
 +(hasAccOpt?'<button id="askBtn-'+i+'" class="codebtn '+(o.codeRequested==="yes"&&!o.gmailCode?"active":"")+'" '+(o.gmailCode||o.status==="Rejected"?"disabled":"")+' onclick="askCode('+i+')">📩 Code</button>':"")
 +'</div><div id="cfMsg-'+i+'" style="margin:4px 0;font-weight:800"></div><div id="askMsg-'+i+'" style="font-weight:800;margin:4px 0"></div>';
-optHtml+=(hasAccOpt?'<small>📩 Code = Code Mango / Ask Code — buyer ko Enter the Code wala khana nazar aayega.</small><br>':'<small>📱 App order hai — is par Code wala option nahi hota, sirf Confirm / Waiting.</small><br>');
+optHtml+=(hasAccOpt?'<small>📩 Code dabao to buyer ko Enter the Code wala khana nazar aayega.</small><br>':'<small>📱 App order hai — is par Code wala option nahi hota, sirf Confirm / Waiting.</small><br>');
+optHtml+=cfChatHTML(o,i);
 var h='<div class="card"><span class="badge">'+typeLabel(o)+'</span> <b style="font-size:20px">'+esc(o.code)+'</b> • <span class="st">'+esc(o.status)+'</span>'+optHtml+'<br>'+
 esc(o.items.map(function(x){return x.title+" — "+x.price}).join(" + "))+'<br>Amount: <b style="color:#f5c542;font-size:19px">'+esc(o.amount)+'</b>'+
 '<br>Buyer: '+esc(o.name)+' • '+esc(o.phone)+(o.gmail?'<br>📧 Buyer Gmail: <b style="color:#f5c542;font-size:18px">'+esc(o.gmail)+'</b> <button class="copy" onclick="copyTxt(\''+esc(o.gmail)+'\',this)">📋 Copy Gmail</button>':'')+(o.gmailCode?'<br>🔑 <b>Code aa gaya:</b><br><span class="bigcode">'+esc(o.gmailCode)+'</span> <button class="copy" onclick="copyTxt(\''+esc(o.gmailCode)+'\',this)">📋 Copy Code</button>':'<br>🔑 Gmail code: abhi nahi aaya'+(o.codeRequested==="yes"?' <b style="color:#f5c542">(code manga gaya hai — buyer ke bhejne ka intezaar)</b>':''))+'<br><small>'+esc(new Date(o.time).toLocaleString())+'</small>'+
 (o.shot?'<br><b>📸 Payment screenshot:</b><br><img class="shot" src="'+o.shot+'">':'<br>⚠️ Screenshot nahi hai');
-if(cats.indexOf("usa")>-1){h+='<div class="note">🇺🇸 <b>USA account:</b> Muse will create the USA TikTok account himself on buyer Gmail <b>'+esc(o.gmail||"")+'</b>.<br>1) Pehle <b>Confirm</b> dabao — account banana shuru.<br>2) Jab TikTok code mange, neeche <b>Code Mango</b> dabao — buyer ko uske order status mein <b>Enter the Code</b> wala khana nazar aayega, woh Gmail par aaya code wahan likh kar bhejega, code yahan upar bara nazar aayega.</div>';
+if(cats.indexOf("usa")>-1){h+='<div class="note">🇺🇸 <b>USA account:</b> Muse will create the USA TikTok account himself on buyer Gmail <b>'+esc(o.gmail||"")+'</b>.<br>1) Pehle <b>Confirm</b> dabao — account banana shuru.<br>2) Jab TikTok code mange, upar <b>Code</b> dabao — buyer ko uske order status mein <b>Enter the Code</b> wala khana nazar aayega, woh Gmail par aaya code wahan likh kar bhejega, code yahan upar bara nazar aayega.</div>';
 }
 if(cats.indexOf("uk")>-1){h+='<div class="alert">🇬🇧 <b>HAMZA KO BATAO: UK ACCOUNT HAI!</b><br>Gmail + code Hamza ko do — UK account Hamza khud confirm karega.<br>Buyer Gmail: <b>'+esc(o.gmail||"")+'</b>'+(o.gmail?' <button class="copy" onclick="copyTxt(\''+esc(o.gmail)+'\',this)">📋 Copy Gmail</button>':'')+'<br>Code: '+(o.gmailCode?'<span class="bigcode">'+esc(o.gmailCode)+'</span> <button class="copy" onclick="copyTxt(\''+esc(o.gmailCode)+'\',this)">📋 Copy Code</button>':'<b>abhi nahi aaya</b>'+(o.codeRequested==="yes"?' (code manga gaya hai)':''))+'</div>';
 }
@@ -78,7 +89,30 @@ h+='</div>'});
 if(o.type==="account"||o.type==="both")h+='<div class="del"><label>🎵 Account delivery note (optional) — account details yahan likho:</label><textarea id="accDel-'+i+'" rows="2" placeholder="Khali chhoro to buyer ko note jayega: account Gmail par ban raha hai">'+esc(o.accountDelivery||"")+'</textarea></div>';
 if(o.type==="account"||o.type==="both")h+='<div class="del"><b>Stage: '+(o.stage==="Done"?'🎉 TikTok Done ✅':o.stage==="BanRaha"?'🎵 Account Ban Raha Hai':o.gmailCode?'✅ Code Mil Gaya':o.codeRequested==="yes"?'🔑 Code Manga Gaya Hai':(o.status==="Pending"||o.status==="Waiting")?'⏳ WAITING — buyer ko waiting animation nazar aa raha hai':o.status)+'</b><br><button class="ask" onclick="setStage('+i+',\'BanRaha\')">🎵 Account Ban Raha Hai</button><button class="ask" style="background:#22c55e" onclick="setStage('+i+',\'Done\')">🎉 TikTok Done ✅</button><div id="stMsg-'+i+'" style="font-weight:800"></div><small>Done se pehle upar account details likh do — buyer ko TikTok Done ke sath nazar aayengi.</small></div>';
 h+='<button class="rej" id="rjBtn-'+i+'" onclick="setOrder('+i+',\'Rejected\')">❌ Reject</button></div>';return h}).join("")
-:'<div class="card">Abhi koi payment order nahi aaya.</div>'}
+:'<div class="card">Abhi koi payment order nahi aaya.</div>';Object.keys(_typed).forEach(function(id){var el=document.getElementById(id);if(el)el.value=_typed[id]});orderList.querySelectorAll('.chathist').forEach(function(el){el.scrollTop=el.scrollHeight})}
+
+async function cfPatchChat(code,fields,mask){return fsPatch("/apps/appseller-order-"+code,fields,mask)}
+
+function cfParseChat(s){try{var a=JSON.parse(s||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}}
+function cfChatHTML(o,i){var msgs=cfParseChat(o.chat);var last=msgs[msgs.length-1];
+var h='<div class="chatbox"><h4>💬 Chat — Buyer ko likh kar bhejo</h4>';
+if(last&&last.from==="buyer")h+='<div style="color:#86efac;font-weight:900;margin-bottom:7px">💬 Buyer ka naya message aaya hai 👇</div>';
+h+='<div class="chathist" id="cfChatHist-'+i+'">';
+if(!msgs.length)h+='<div class="chatempty">Abhi koi message nahi. Buyer ko kuch chahiye ho / batana ho to yahan likh kar bhej do.</div>';
+msgs.forEach(function(m,mi){var who=m.from==="seller"?"Aap (Seller)":"Buyer";var isNew=(mi===msgs.length-1&&m.from==="buyer");
+h+='<div class="chatmsg '+(m.from==="seller"?"seller":"buyer")+(isNew?" newmsg":"")+'">'+esc(m.text)+'<small>'+who+(m.at?" • "+esc(new Date(m.at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})):"")+'</small></div>'});
+h+='</div><div class="chatrow"><input id="cfChatIn-'+i+'" maxlength="500" placeholder="Buyer ko message likho..." onkeydown="if(event.key===\'Enter\')cfSendChat('+i+')"><button onclick="cfSendChat('+i+')">Send</button></div><div id="cfChatMsg-'+i+'" style="font-weight:800;margin-top:6px"></div></div>';
+return h}
+async function cfSendChat(i){var o=orders()[i];var inp=document.getElementById("cfChatIn-"+i),msg=document.getElementById("cfChatMsg-"+i);
+var v=inp.value.trim().slice(0,500);if(!v)return;
+if(msg)msg.textContent="⏳ Message bhej raha hoon...";var ok=false,lastErr="",saved="";
+for(var t=0;t<3&&!ok;t++){try{var f=await fsGet("/apps/appseller-order-"+o.code);
+var msgs=cfParseChat(f.chat);var entry={from:"seller",text:v,at:new Date().toISOString()};msgs.push(entry);msgs=msgs.slice(-50);saved=JSON.stringify(msgs);
+await cfPatchChat(o.code,{chat:sf(saved),versionCount:intf((f.versionCount||1)+1),updatedAt:sf(new Date().toISOString())},["chat","versionCount","updatedAt"]);
+var chk=await fsGet("/apps/appseller-order-"+o.code);ok=cfParseChat(chk.chat).some(function(m){return m.from==="seller"&&m.text===v&&m.at===entry.at});
+if(!ok)lastErr="verify"}catch(e){lastErr=e.message;await new Promise(function(r){setTimeout(r,700*(t+1))})}}
+if(!ok){if(msg)msg.innerHTML='<span style="color:#fca5a5">⚠️ Message NAHI gaya ('+esc(lastErr)+'). Dobara Send dabao.</span>';return}
+o.chat=saved;if(inp)inp.value="";render()}
 function copyTxt(t,btn){function done(){if(btn){var o=btn.textContent;btn.textContent="✅ Copy ho gaya";setTimeout(function(){btn.textContent=o},1600)}}
 if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,function(){fallback()});else fallback();
 function fallback(){var ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()}}
