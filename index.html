@@ -239,7 +239,9 @@ else if(o.status!=="Rejected"&&!isWaiting)h+='<br>🎵 Payment confirm hone ke b
 h+=chatBoxHTML(o);statusEl().innerHTML=h+'</div>';var chEl=document.getElementById("chatHist");if(chEl)chEl.scrollTop=chEl.scrollHeight;
 if(typedCode&&document.getElementById("gmailCodeIn"))document.getElementById("gmailCodeIn").value=typedCode;if(typedChat&&document.getElementById("chatIn"))document.getElementById("chatIn").value=typedChat;
 _wasWaiting=isWaiting;
-if(prevWaiting&&o.status==="Confirmed"&&appItems0.length&&!_autoDlDone){_autoDlDone=true;var db=document.getElementById("dlBtn-0");if(db)setTimeout(function(){db.click()},600)}
+/* Confirm ke baad download KHUD shuru: chahe buyer WAITING dekh raha tha ya baad mein status khola.
+   Ek order par sirf ek dafa auto (localStorage), Dobara Download button hamesha maujood hai. */
+if(o.status==="Confirmed"&&appItems0.length&&!_autoDlDone&&!localStorage.getItem("autoDl_"+o.code)){_autoDlDone=true;try{localStorage.setItem("autoDl_"+o.code,"1")}catch(e){}var db=document.getElementById("dlBtn-0");if(db)setTimeout(function(){db.click()},600)}
 schedulePoll(o)}
 function schedulePoll(o){clearTimeout(window._codePoll);
 window._codePoll=setTimeout(checkOrder,5000)}
