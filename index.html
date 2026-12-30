@@ -95,8 +95,8 @@ footer{text-align:center;padding:24px;color:#9fc7ab;font-size:13px}footer a{colo
 
 <div id="payView" class="wrap hide"><button class="back" onclick="home()">← Back</button>
 <div class="pay"><h3>💳 Payment</h3><div id="payItem"></div><div class="amt" id="payAmt"></div>
-<div class="num">🟢 Easypaisa: <b id="epNum"></b></div>
-<div class="num">🔴 JazzCash: <b id="jcNum"></b></div>
+<div class="num" id="epRow">🟢 Easypaisa: <b id="epNum"></b></div>
+<div class="num" id="jcRow">🔴 JazzCash: <b id="jcNum"></b></div>
 <ol><li>Send the payment on Easypaisa or JazzCash number above.</li>
 <li>Take a screenshot of the payment.</li>
 <li>Upload the screenshot below with your name and phone number. For a TikTok account, also write your NEW Gmail.</li>
@@ -173,10 +173,10 @@ var a=items().find(function(i){return i.id===selApp}),b=items().find(function(i)
 if(a&&b){var na=num(a.price),nb=num(b.price);var tot=(na!==null&&nb!==null)?("Rs "+(na+nb).toLocaleString()):"Ask Price (total)";
 e.innerHTML='<div class="price">Total: '+tot+'</div><button class="buy" onclick="pay([\''+a.id+'\',\''+b.id+'\'])">🛒 Buy Both — Pay Total</button>'}
 else e.innerHTML='<p style="color:#cfe8d6">Selected: '+(a?esc(a.title):"no app yet")+' + '+(b?esc(b.title):"no account yet")+'</p>'}
-function pay(ids){var sel=ids.map(function(id){return items().find(function(i){return i.id===id})}).filter(Boolean);
+async function pay(ids){await fetchSettings();var sel=ids.map(function(id){return items().find(function(i){return i.id===id})}).filter(Boolean);
 var ns=sel.map(function(i){return num(i.price)});var total=ns.every(function(n){return n!==null})?("Rs "+ns.reduce(function(s,n){return s+n},0).toLocaleString()):"Ask Price";
 order={items:sel.map(function(i){return{title:i.title,cat:i.cat,price:i.price,id:i.id||"",listingId:(i.id&&String(i.id).indexOf("appseller-")===0)?i.id:"",package:i.package||"",fileName:i.fileName||""}}),amount:total,type:sel.length>1?"both":(sel[0].cat==="app"?"app":"account")};
-var st=settings();epNum.textContent=st.easypaisa||"⚠️ Number abhi nahi dala";jcNum.textContent=st.jazzcash||"⚠️ Number abhi nahi dala";
+var st=settings();epNum.textContent=st.easypaisa||"";jcNum.textContent=st.jazzcash||"یہ نمبر ابھی بند ہے";document.getElementById("epRow").style.display=st.easypaisa?"":"none";document.getElementById("jcRow").style.display="";
 payItem.innerHTML=sel.map(function(i){return '<p>• <b>'+esc(i.title)+'</b> — '+esc(i.price)+'</p>'}).join("");payAmt.textContent="Total: "+total;
 payOut.innerHTML=(!st.easypaisa&&!st.jazzcash)?'<div class="status" style="border:2px solid #ef4444">⚠️ <b>Seller ne payment number abhi nahi dala.</b> Paisay bhejne se pehle upar WhatsApp number par seller se number le lo.</div>':"";shotData="";bShot.value="";bGmail.value="";
 document.getElementById("gmailBox").classList.toggle("hide",!sel.some(function(i){return i.cat!=="app"}));
